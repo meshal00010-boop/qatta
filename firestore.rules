@@ -38,5 +38,14 @@ service cloud.firestore {
     match /users/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
+
+    // STEP coach: one private backup per random key; no listing, no delete
+    match /stepBackup/{key} {
+      allow get: if key.size() >= 24;
+      allow list, delete: if false;
+      allow create, update: if key.size() >= 24
+        && request.resource.data.keys().hasOnly(['d', 't', 'day'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 900000;
+    }
   }
 }

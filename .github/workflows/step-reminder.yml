@@ -1,8 +1,29 @@
 name: STEP reminder
 on:
+  schedule:
+    - cron: '7 16 * * *'   # 19:07 KSA; the job waits until 19:30
   workflow_dispatch:
+    inputs:
+      now:
+        description: 'Send now (test)'
+        type: boolean
+        default: true
+concurrency: step-reminder
 jobs:
-  noop:
+  send:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
-      - run: echo ok
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/step-reminder
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-audit --no-fund web-push@3
+        working-directory: .github/step-reminder
+      - run: node send.js
+        working-directory: .github/step-reminder
+        env:
+          STEP_PUSH: ${{ secrets.STEP_PUSH }}
+          SEND_NOW: ${{ github.event_name == 'workflow_dispatch' && inputs.now }}

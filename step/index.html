@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>مدرّب STEP</title>
+<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1311" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="STEP">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app"><main id="scr"></main><nav id="tabs" hidden></nav></div>
+<div id="ov" aria-modal="true" role="dialog"></div>
+<div id="dlg"></div>
+<div id="toast" role="status"></div>
+<script src="../config.js"></script>
+<script src="data/core.js"></script>
+<script src="data/phase1.js"></script>
+<script src="data/phase2.js"></script>
+<script src="data/phase3.js"></script>
+<script src="data/bank.js"></script>
+<script src="data/extra.js"></script>
+<script src="js/core.js"></script>
+<script src="js/player.js"></script>
+<script src="js/mock.js"></script>
+<script src="js/screens.js"></script>
+<script>
+(async function () {
+  // localStorage first; if it was cleared, recover from the IndexedDB mirror
+  if (!localStorage.getItem('step-coach-v1')) {
+    const txt = await C.idbGet();
+    if (txt) try { localStorage.setItem('step-coach-v1', txt); } catch (e) {}
+  }
+  C.load(); C.save(true); C.persist(); C.render();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !C.P.isOpen()) C.render(); });
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>

@@ -38,3 +38,11 @@ Web app for splitting a pooled expense ("قطّة") among friends. Live at https
 - Keep share messages short and the same on WhatsApp, Snapchat and Telegram. Put the pool link on the first line so WhatsApp shows the preview card.
 - When a request is unclear, discuss it with him before building.
 - He works from an iPhone only. Test on mobile sizes, with iOS Safari in mind.
+
+## STEP coach (`/step/`)
+A separate, private PWA: Meshal's personal coach for the Saudi STEP English test. Live at https://meshal00010-boop.github.io/qatta/step/ (noindex, no links from the qatta app). Vanilla JS, no build.
+- `data/`: lessons (`phase1-3.js`, L01–L28), mock bank (`bank.js`), placement and vocab (`extra.js`). All questions are original.
+- `js/core.js` holds state, mastery, SRS and estimates. `js/player.js` holds the lesson, review and drill flows plus TTS. `js/mock.js` holds the timed mocks. `js/screens.js` holds tabs, settings, backup and push setup.
+- Data lives on the device: localStorage `step-coach-v1`, mirrored to IndexedDB. An optional cloud copy goes to Firestore `stepBackup/{random 28-char key}` (rules in `firestore.rules`).
+- Daily reminder: `.github/workflows/step-reminder.yml` plus `.github/step-reminder/send.js` send Web Push at 19:30 KSA using the `STEP_PUSH` repo secret (base64 JSON made on the phone in Settings → إشعارات الآيفون). They skip the day if the cloud copy shows he already studied. Fallback: `step/reminder.ics`.
+- The progress tab has «أرسل تقريري لـ Claude», which produces a text report of weak skills and mistakes for Claude to read.
