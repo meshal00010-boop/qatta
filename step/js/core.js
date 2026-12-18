@@ -72,17 +72,21 @@ const V = [ // base, 3rd, past, pp, ing, arabic
   ['come', 'comes', 'came', 'come', 'coming', 'يأتي'], ['sleep', 'sleeps', 'slept', 'slept', 'sleeping', 'ينام'],
   ['swim', 'swims', 'swam', 'swum', 'swimming', 'يسبح'], ['run', 'runs', 'ran', 'run', 'running', 'يركض']
 ];
-const OBJ = {play: 'football', work: 'in an office', watch: 'the news', study: 'English', go: 'to the gym', eat: 'breakfast', drink: 'tea', write: 'emails', read: 'the newspaper', buy: 'bread', wash: 'the dishes', fix: 'computers', carry: 'a heavy bag', visit: 'his grandmother', take: 'the bus', make: 'coffee', see: 'his friends', speak: 'English', drive: 'to work', teach: 'math', catch: 'the train', cook: 'dinner', clean: 'the kitchen', send: 'messages', come: 'home late', sleep: 'early', swim: 'in the sea', run: 'in the park'};
+const OBJ = {play: 'football', work: 'in an office', watch: 'the news', study: 'English', go: 'to the gym', eat: 'breakfast', drink: 'tea', write: 'emails', read: 'the newspaper', buy: 'bread', wash: 'the dishes', fix: 'computers', carry: 'a heavy bag', visit: 'the museum', take: 'the bus', make: 'coffee', see: 'friends', speak: 'English', drive: 'to work', teach: 'math', catch: 'the train', cook: 'dinner', clean: 'the kitchen', send: 'messages', come: 'home late', sleep: 'eight hours', swim: 'in the sea', run: 'in the park'};
 const SING = [['He', 'هو'], ['She', 'هي'], ['My brother', 'أخي'], ['Sara', 'سارة'], ['The teacher', 'المعلم'], ['Ali', 'علي'], ['My mother', 'أمي']];
 const PLUR = [['I', 'أنا'], ['You', 'أنت'], ['We', 'نحن'], ['They', 'هم'], ['My parents', 'والداي'], ['The students', 'الطلاب']];
-const HAB = ['every day', 'every morning', 'on Fridays', 'usually', 'twice a week'];
+const HAB = ['every day', 'usually', 'often', 'on Fridays', 'twice a week'];
+const ADV = ['usually', 'often'];
+const NOW_OK = v => !['work', 'sleep', 'come', 'see'].includes(v[0]);
+/* pronouns are lowercased inside a sentence; names stay capitalised */
+const lowS = x => /^(He|She|We|They|You|It)$/.test(x) ? x.toLowerCase() : x.replace(/^My /, 'my ').replace(/^The /, 'the ');
 const PASTT = ['yesterday', 'last night', 'last week', 'two days ago', 'in 2020'];
 function mk(k, q, opts, correct, e, wmap, gen) {
   const o = C.shuffle(Array.from(new Set(opts)));
   const a = o.indexOf(correct);
   return {id: 'gen:' + gen + ':' + q, k, q, o, a, e, w: o.map(x => x === correct ? '' : (wmap[x] || '')), sec: 'gr', lvl: 1, gen};
 }
-const habitPlace = (h, s) => h === 'usually' ? s.replace('%V', 'usually %V') : s + ' ' + h;
+const habitPlace = (h, s) => ADV.includes(h) ? s.replace('%V', h + ' %V') : s + ' ' + h;
 const GEN = C.GEN = {
   ps3() {
     const v = C.pick(V), sing = Math.random() < .6, s = C.pick(sing ? SING : PLUR), h = C.pick(HAB);
@@ -110,17 +114,18 @@ const GEN = C.GEN = {
   },
   qdo() {
     const v = C.pick(V), r = Math.random();
-    const s = C.pick(r < .4 ? SING : PLUR), past = r > .75, sing = SING.includes(s);
+    const s = C.pick(r < .4 ? SING : PLUR.filter(x => x[0] !== 'I')), past = r > .75, sing = SING.includes(s);
     const aux = past ? 'Did' : sing ? 'Does' : 'Do';
-    const tail = past ? C.pick(PASTT) : C.pick(HAB.filter(x => x !== 'usually'));
-    const q = `___ ${s[0].replace(/^My /, 'your ').replace(/^The /, 'the ')} ${v[0]} ${OBJ[v[0]]} ${tail}?`;
+    const tail = past ? C.pick(PASTT) : C.pick(HAB.filter(x => !ADV.includes(x)));
+    const q = `___ ${lowS(s[0]).replace(/^my /, 'your ')} ${v[0]} ${OBJ[v[0]]} ${tail}?`;
     const e = past ? `{${tail}} ماضٍ ← {Did} مع أي فاعل.` : sing ? `{${s[0]}} مفرد غائب + مضارع ← {Does}.` : `{${s[0]}} ليس مفردًا غائبًا ← {Do}.`;
     return mk('q-do', q, ['Do', 'Does', 'Did'], aux, e, {Do: 'Do للمضارع مع I/you/we/they.', Does: 'Does للمضارع مع he/she/it.', Did: 'Did للماضي فقط.'}, 'qdo');
   },
   be() {
     const r = Math.random(), past = r < .4;
     const subs = [['I', 'am', 'was'], ['He', 'is', 'was'], ['She', 'is', 'was'], ['It', 'is', 'was'], ['We', 'are', 'were'], ['They', 'are', 'were'], ['You', 'are', 'were'], ['My friends', 'are', 'were'], ['The room', 'is', 'was']];
-    const s = C.pick(subs), adj = C.pick(['tired', 'happy', 'busy', 'at home', 'late', 'ready', 'hungry']);
+    const s = C.pick(subs), thing = ['It', 'The room'].includes(s[0]);
+    const adj = C.pick(thing ? ['clean', 'quiet', 'cold', 'ready'] : ['tired', 'happy', 'busy', 'at home', 'late', 'ready', 'hungry']);
     const t = past ? C.pick(['yesterday', 'last night', 'this morning']) : C.pick(['now', 'today', 'right now']);
     const ok = past ? s[2] : s[1];
     const opts = past ? ['was', 'were', s[1]] : ['am', 'is', 'are'];
@@ -128,15 +133,15 @@ const GEN = C.GEN = {
     return mk('be', `${s[0]} ___ ${adj} ${t}.`, opts, ok, e, {am: 'am مع I فقط.', is: 'is للمفرد (he/she/it).', are: 'are للجمع و you.', was: 'was للمفرد في الماضي.', were: 'were للجمع و you في الماضي.'}, 'be');
   },
   pcont() {
-    const v = C.pick(V), sing = Math.random() < .6, s = C.pick(sing ? SING : PLUR);
+    const v = C.pick(V.filter(NOW_OK)), sing = Math.random() < .6, s = C.pick(sing ? SING : PLUR);
     const be = s[0] === 'I' ? 'am' : sing ? 'is' : 'are';
     const cue = C.pick(['Look!', 'Listen!', 'Right now,', 'At the moment,']);
     const ok = `${be} ${v[4]}`;
-    const q = `${cue} ${cue.endsWith(',') ? s[0] : s[0]} ___ ${OBJ[v[0]]}.`;
+    const q = `${cue} ${cue.endsWith(',') && s[0] !== 'I' ? lowS(s[0]) : s[0]} ___ ${OBJ[v[0]]}.`;
     return mk('pcont', q, [ok, sing ? v[1] : v[0], v[4], `${be} ${v[0]}`], ok, `{${cue.replace(',', '')}} تعني الآن ← {${be}} + {${v[4]}}.`, {[v[1]]: 'هذا للعادة لا الآن.', [v[0]]: 'هذا للعادة لا الآن.', [v[4]]: 'ينقصها am/is/are.', [`${be} ${v[0]}`]: 'ينقصها ing.'}, 'pcont');
   },
   aan() {
-    const W = [['apple', 'an'], ['egg', 'an'], ['hour', 'an'], ['umbrella', 'an'], ['honest man', 'an'], ['orange', 'an'], ['idea', 'an'], ['engineer', 'an'], ['car', 'a'], ['university', 'a'], ['house', 'a'], ['European city', 'a'], ['uniform', 'a'], ['book', 'a'], ['one-way ticket', 'a'], ['doctor', 'a']];
+    const W = [['apple', 'an'], ['egg', 'an'], ['hour', 'an'], ['umbrella', 'an'], ['honest answer', 'an'], ['orange', 'an'], ['idea', 'an'], ['engineer', 'an'], ['car', 'a'], ['university degree', 'a'], ['house', 'a'], ['useful book', 'a'], ['uniform', 'a'], ['book', 'a'], ['one-way ticket', 'a'], ['doctor', 'a']];
     const w = C.pick(W);
     const why = w[1] === 'an' ? `{${w[0]}} تبدأ بصوت حرف علة ← {an}.` : `{${w[0]}} تبدأ بصوت ساكن ← {a}` + (/^(u|E|o)/.test(w[0]) ? ' (الحكم على الصوت لا الحرف).' : '.');
     return mk('art', `I need ___ ${w[0]}.`, ['a', 'an'], w[1], why, {a: 'قبل صوت حرف علة نستخدم an.', an: 'قبل صوت ساكن نستخدم a.'}, 'aan');
@@ -149,17 +154,27 @@ const GEN = C.GEN = {
     return mk('pron-poss', `This car is ___.`, [p[2], p[3], p[1]].filter((x, i, a) => a.indexOf(x) === i), p[3], `لا يوجد اسم بعد الفراغ ← ضمير ملكية {${p[3]}}.`, {[p[2]]: 'صفة الملكية تحتاج اسمًا بعدها.', [p[1]]: 'ضمير مفعول لا يدل على ملكية.'}, 'pron');
   },
   prept() {
-    const T = [['Monday', 'on'], ['the weekend', 'at'], ['July', 'in'], ['2019', 'in'], ['7 o\'clock', 'at'], ['my birthday', 'on'], ['the morning', 'in'], ['night', 'at'], ['summer', 'in'], ['noon', 'at'], ['15 March', 'on'], ['the evening', 'in']];
+    const T = [['Monday', 'on'], ['the weekend', 'at'], ['July', 'in'], ['2027', 'in'], ['7 o\'clock', 'at'], ['my birthday', 'on'], ['the morning', 'in'], ['night', 'at'], ['summer', 'in'], ['noon', 'at'], ['15 March', 'on'], ['the evening', 'in']];
     const t = C.pick(T);
     const why = {at: 'وقت دقيق أو تعبير ثابت ← at.', on: 'يوم أو تاريخ ← on.', in: 'شهر أو سنة أو فصل أو جزء من اليوم ← in.'};
     return mk('prep-time', `The meeting is ___ ${t[0]}.`, ['in', 'on', 'at'], t[1], why[t[1]], {in: 'in للشهر والسنة والفصل.', on: 'on لليوم والتاريخ.', at: 'at للساعة والوقت الدقيق.'}, 'prept');
   },
   comp() {
-    const A = [['tall', 'taller', 'the tallest', 's'], ['cheap', 'cheaper', 'the cheapest', 's'], ['big', 'bigger', 'the biggest', 's'], ['happy', 'happier', 'the happiest', 's'], ['expensive', 'more expensive', 'the most expensive', 'l'], ['beautiful', 'more beautiful', 'the most beautiful', 'l'], ['good', 'better', 'the best', 'x'], ['bad', 'worse', 'the worst', 'x']];
+    const A = [ // adj, comparative, superlative, wrong form, comparative frame, superlative frame
+      ['tall', 'taller', 'the tallest', 'more tall', 'This tower is ___ than that one.', 'This is ___ tower in the city.'],
+      ['cheap', 'cheaper', 'the cheapest', 'more cheap', 'This phone is ___ than that one.', 'This is ___ phone in the shop.'],
+      ['big', 'bigger', 'the biggest', 'biger', 'Our house is ___ than theirs.', 'This is ___ house in the street.'],
+      ['happy', 'happier', 'the happiest', 'happyer', 'Sara looks ___ today than yesterday.', 'Today is ___ day of my life.'],
+      ['expensive', 'more expensive', 'the most expensive', 'expensiver', 'This car is ___ than that one.', 'This is ___ car in the showroom.'],
+      ['beautiful', 'more beautiful', 'the most beautiful', 'beautifuller', 'This beach is ___ than that one.', 'This is ___ beach in the city.'],
+      ['good', 'better', 'the best', 'gooder', 'This hotel is ___ than the old one.', 'This is ___ hotel in the city.'],
+      ['bad', 'worse', 'the worst', 'badder', 'The traffic is ___ today than yesterday.', 'This is ___ film I have ever seen.']
+    ];
     const a = C.pick(A), sup = Math.random() < .45;
-    if (sup) return mk('comp', `This is ___ hotel in the city.`, [a[2], a[1], a[0]], a[2], `مقارنة مع الكل + {the} ← تفضيل {${a[2]}}.`, {[a[1]]: 'هذه مقارنة بين شيئين فقط.', [a[0]]: 'الصفة بأصلها لا تعطي معنى الأفضل.'}, 'comp');
-    const wrong = a[3] === 's' ? 'more ' + a[0] : a[3] === 'l' ? a[0] + 'er' : 'more ' + a[0];
-    return mk('comp', `My car is ___ than yours.`, [a[1], a[0], wrong], a[1], `{than} مقارنة بين شيئين ← {${a[1]}}.`, {[a[0]]: 'نحتاج صيغة المقارنة قبل than.', [wrong]: a[3] === 'l' ? 'الصفة الطويلة تأخذ more لا er.' : 'الصفة القصيرة أو الشاذة لا تأخذ more.'}, 'comp');
+    if (sup) return mk('comp', a[5], [a[2], a[1], a[0]], a[2], `مقارنة مع الكل + {the} ← تفضيل {${a[2]}}.`, {[a[1]]: 'هذه مقارنة بين شيئين فقط.', [a[0]]: 'الصفة بأصلها لا تعطي معنى الأفضل.'}, 'comp');
+    const long = /^more /.test(a[1]), irr = ['good', 'bad'].includes(a[0]);
+    const why = long ? 'الصفة الطويلة تأخذ more لا er.' : irr ? `{${a[0]}} شاذة: {${a[1]}}.` : a[0] === 'big' ? 'big تُضاعف g: bigger.' : a[0] === 'happy' ? 'y بعد ساكن تصير i: happier.' : 'الصفة القصيرة تأخذ er لا more.';
+    return mk('comp', a[4], [a[1], a[0], a[3]], a[1], `{than} مقارنة بين شيئين ← {${a[1]}}.`, {[a[0]]: 'نحتاج صيغة المقارنة قبل than.', [a[3]]: why}, 'comp');
   }
 };
 C.genFor = function (skill) {

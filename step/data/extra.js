@@ -20,8 +20,8 @@ STEP.placement = [
 STEP.vocabExtra = [
   ['achieve', 'يحقق', 'She achieved her goal.'], ['affect', 'يؤثر على', 'Stress can affect your health.'], ['approach', 'أسلوب / يقترب', 'We need a new approach.'], ['available', 'متاح', 'The book is available online.'],
   ['benefit', 'فائدة', 'Exercise has many benefits.'], ['cause', 'سبب / يسبب', 'Smoking causes disease.'], ['challenge', 'تحدٍّ', 'Learning English is a challenge.'], ['common', 'شائع', 'This is a common mistake.'],
-  ['consider', 'يعتبر / يفكر في', 'Consider all the options.'], ['crucial', 'حاسم', 'Sleep is crucial for memory.'], ['data', 'بيانات', 'The data shows an increase.'], ['decrease', 'ينقص', 'Prices decreased last year.'],
-  ['demand', 'طلب', 'Demand for water is rising.'], ['develop', 'يطوّر', 'The city developed quickly.'], ['efficient', 'فعّال', 'An efficient system saves time.'], ['environment', 'البيئة', 'Protect the environment.'],
+  ['consider', 'يعتبر / يفكر في', 'Consider all the options.'], ['crucial', 'حاسم', 'Sleep is crucial for memory.'], ['data', 'بيانات', 'The data shows an increase.'], ['decrease', 'ينخفض / يقل', 'Prices decreased last year.'],
+  ['demand', 'طلب', 'Demand for water is rising.'], ['develop', 'يطوّر', 'The city developed quickly.'], ['efficient', 'كفء / يوفّر الجهد', 'An efficient system saves time.'], ['environment', 'البيئة', 'Protect the environment.'],
   ['essential', 'أساسي', 'Water is essential for life.'], ['evidence', 'دليل', 'There is no evidence.'], ['factor', 'عامل', 'Age is one factor.'], ['feature', 'ميزة', 'The phone has a new feature.'],
   ['huge', 'ضخم', 'A huge crowd came.'], ['improve', 'يحسّن', 'Practice improves skills.'], ['include', 'يتضمن', 'The price includes breakfast.'], ['individual', 'فرد / فردي', 'Each individual is different.'],
   ['issue', 'قضية / مشكلة', 'Traffic is a big issue.'], ['maintain', 'يحافظ على', 'Maintain a healthy diet.'], ['method', 'طريقة', 'This method works well.'], ['obvious', 'واضح', 'The answer is obvious.'],
@@ -29,10 +29,10 @@ STEP.vocabExtra = [
   ['primary', 'رئيسي / ابتدائي', 'The primary reason is cost.'], ['process', 'عملية', 'Learning is a slow process.'], ['provide', 'يوفّر', 'The hotel provides free Wi-Fi.'], ['rapid', 'سريع', 'Rapid growth.'],
   ['region', 'منطقة', 'The region is dry.'], ['research', 'بحث', 'Research shows...'], ['respond', 'يستجيب / يرد', 'Please respond by email.'], ['similar', 'مشابه', 'The two words are similar.'],
   ['source', 'مصدر', 'The sun is a source of energy.'], ['specific', 'محدد', 'Give a specific example.'], ['structure', 'تركيب / هيكل', 'The structure of the sentence.'], ['sufficient', 'كافٍ', 'Sufficient time.'],
-  ['survey', 'استبيان', 'They did a survey.'], ['tradition', 'تقليد', 'An old tradition.'], ['typical', 'نموذجي / معتاد', 'A typical day.'], ['vary', 'يختلف', 'Prices vary.'],
-  ['vital', 'حيوي / ضروري', 'Water is vital.'], ['widespread', 'واسع الانتشار', 'Widespread use of phones.'], ['abandon', 'يهجر / يتخلى', 'They abandoned the plan.'], ['accurate', 'دقيق', 'Accurate information.'],
+  ['survey', 'استطلاع / استبيان', 'They did a survey.'], ['tradition', 'تقليد', 'An old tradition.'], ['typical', 'نموذجي / معتاد', 'A typical day.'], ['vary', 'يختلف', 'Prices vary.'],
+  ['vital', 'حيوي / ضروري', 'Water is vital.'], ['widespread', 'واسع الانتشار', 'Widespread use of phones.'], ['abandon', 'يتخلى عن / يهجر', 'They abandoned the plan.'], ['accurate', 'دقيق', 'Accurate information.'],
   ['adequate', 'كافٍ', 'Adequate rest.'], ['anticipate', 'يتوقع', 'We anticipate problems.'], ['beneficial', 'مفيد', 'Beneficial effects.'], ['decline', 'انخفاض / ينخفض', 'A decline in sales.'],
   ['emerge', 'يظهر', 'New problems emerged.'], ['enormous', 'هائل', 'An enormous building.'], ['evaluate', 'يقيّم', 'Evaluate your progress.'], ['inevitable', 'حتمي', 'Change is inevitable.'],
-  ['obtain', 'يحصل على', 'Obtain a visa.'], ['precise', 'دقيق', 'A precise time.'], ['reluctant', 'متردد', 'He was reluctant to go.'], ['significant', 'ملحوظ / مهم', 'A significant change.'],
+  ['obtain', 'يحصل على', 'Obtain a visa.'], ['precise', 'دقيق', 'A precise time.'], ['reluctant', 'غير راغب / متردد', 'He was reluctant to go.'], ['significant', 'ملحوظ / مهم', 'A significant change.'],
   ['sustain', 'يُبقي مستمرًا', 'Sustain growth.'], ['ultimately', 'في النهاية', 'Ultimately, he succeeded.'], ['consequence', 'عاقبة / نتيجة', 'The consequences were serious.'], ['diverse', 'متنوع', 'A diverse population.']
 ];

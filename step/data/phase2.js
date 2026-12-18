@@ -60,7 +60,7 @@ STEP.L({
     {k: 'pp-vs-past', q: 'The match ___ two hours ago.', o: ['has started', 'started', 'starts'], a: 1, e: '{ago} ← ماضٍ بسيط.', w: ['لا يأتي التام مع ago.', '', 'مضارع.']},
     {k: 'pp-vs-past', q: 'Look! I ___ just cut my finger.', o: ['am', 'have', 'was'], a: 1, e: '{just} = للتو، والأثر ظاهر الآن ← مضارع تام {have just cut}.', w: ['am لا تأتي قبل التصريف الثالث هنا.', '', 'was + cut تركيب غير صحيح هنا.']}
   ],
-  words: [['already', 'بالفعل'], ['yet', 'بعد'], ['ever', 'من قبل'], ['just', 'للتو'], ['recently', 'مؤخرًا'], ['wallet', 'محفظة'], ['lose / lost', 'يفقد / فقد'], ['so far', 'حتى الآن']]
+  words: [['already', 'بالفعل'], ['yet', 'بعد (في النفي والسؤال)'], ['ever', 'من قبل'], ['just', 'للتو'], ['recently', 'مؤخرًا'], ['wallet', 'محفظة'], ['lose / lost', 'يفقد / فقد'], ['so far', 'حتى الآن']]
 });
 
 STEP.L({
@@ -96,7 +96,7 @@ STEP.L({
   parts: [
     {h: 'القاعدة الذهبية',
      b: '{can}, {could}, {must}, {should}, {may}, {might}, {will}, {would}\nبعدها فعل *بأصله*، *بدون to* و*بدون s*، ولا تتغير مع الفاعل.\n{He can swim.} وليس {He cans swim} ولا {He can to swim}.',
-     ex: [['You should see a doctor.', 'يجب (ينبغي) أن ترى طبيبًا.'], ['She can speak three languages.', 'تستطيع التحدث بثلاث لغات.']],
+     ex: [['You should see a doctor.', 'ينبغي أن تراجع طبيبًا. (نصيحة، وليست إلزامًا مثل must)'], ['She can speak three languages.', 'تستطيع التحدث بثلاث لغات.']],
      simple: 'هذه الأفعال «قوية» ما تحتاج مساعدة: لا do، لا s، لا to.\nسؤال: {Can you...?} · نفي: {can\'t}, {shouldn\'t}, {mustn\'t}',
      ch: [{k: 'modal', q: 'You must ___ your seatbelt.', o: ['wear', 'to wear', 'wears'], a: 0, e: 'بعد {must} فعل بأصله.', w: ['', 'لا to بعد must.', 'لا s بعد must.']}]},
     {h: 'المعاني',
@@ -314,5 +314,5 @@ STEP.L({
     {k: 'sva', q: 'Neither the teacher nor the students ___ ready.', o: ['was', 'were', 'is'], a: 1, e: 'مع {neither ... nor} نطابق الأقرب {students} ← {were}.', w: ['الأقرب جمع.', '', 'مفرد.']},
     {k: 'sva', q: 'Mathematics ___ my favourite subject.', o: ['are', 'is', 'were'], a: 1, e: 'أسماء العلوم المنتهية بـ s تعامل كمفرد ← {is}.', w: ['Mathematics مفرد.', '', 'جمع.']}
   ],
-  words: [['reach', 'يصل إلى'], ['by the time', 'بحلول الوقت'], ['absent', 'غائب'], ['heavy', 'ثقيل'], ['neither ... nor', 'لا ... ولا'], ['subject', 'مادة'], ['enter', 'يدخل'], ['clever', 'ذكي']]
+  words: [['reach', 'يصل إلى'], ['by the time', 'بحلول الوقت الذي'], ['absent', 'غائب'], ['heavy', 'ثقيل'], ['neither ... nor', 'لا ... ولا'], ['subject', 'مادة'], ['enter', 'يدخل'], ['clever', 'ذكي']]
 });

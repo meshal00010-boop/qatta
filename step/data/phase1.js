@@ -87,7 +87,7 @@ STEP.L({
   parts: [
     {h: 'بناء السؤال',
      b: 'لنسأل سؤالًا جوابه نعم أو لا، نضع الأداة *في البداية*:\n*Do* + I/you/we/they + فعل\n*Does* + he/she/it + فعل *بدون s*\n*Did* + أي فاعل + فعل *بأصله* (للماضي)',
-     ex: [['Do you speak English?', 'هل تتكلم الإنجليزية؟'], ['Does she live here?', 'هل تسكن هنا؟'], ['Did they win the match?', 'هل فازوا بالمباراة؟']],
+     ex: [['Do you speak English?', 'هل تتكلم الإنجليزية؟'], ['Does she live here?', 'هل هي تسكن هنا؟'], ['Did they win the match?', 'هل فازوا بالمباراة؟']],
      simple: 'خذ الجملة العادية وحط الأداة قدامها:\n{She likes tea.} ← {Does she like tea?}\ns طارت من الفعل وراحت إلى Does.\n{They went home.} ← {Did they go home?}',
      ch: [{k: 'q-do', q: '___ your brother work in a hospital?', o: ['Do', 'Does', 'Is'], a: 1, e: '{your brother} = he، فنسأل بـ {Does}.', w: ['Do مع I/you/we/they.', '', '{Is} لا تأتي مع فعل عادي مثل work بدون ing.']}]},
     {h: 'الفعل بعد الأداة',
@@ -97,7 +97,7 @@ STEP.L({
      ch: [{k: 'q-do', q: 'Did you ___ your keys?', o: ['found', 'find', 'finds'], a: 1, e: 'بعد {Did} الفعل بأصله: {find}.', w: ['الماضي موجود في Did، فلا نكرره.', '', 'لا s بعد Did.']}]},
     {h: 'الإجابة القصيرة',
      b: 'نجيب بنفس الأداة:\n{Do you like it?} ← {Yes, I do.} / {No, I don\'t.}\n{Does he smoke?} ← {Yes, he does.} / {No, he doesn\'t.}\n{Did she call?} ← {Yes, she did.} / {No, she didn\'t.}',
-     ex: [['Does your father drive? — Yes, he does.', 'هل يقود أبوك؟ — نعم.'], ['Did you sleep well? — No, I didn\'t.', 'هل نمت جيدًا؟ — لا.']],
+     ex: [['Does your father drive? — Yes, he does.', 'هل يقود أبوك السيارة؟ — نعم، يقود.'], ['Did you sleep well? — No, I didn\'t.', 'هل نمت جيدًا؟ — لا.']],
      simple: 'اللي سألك فيه ترجع له: سؤال بـ Does ← جواب بـ does.',
      ch: [{k: 'q-do', q: 'Did they finish the project? — Yes, they ___.', o: ['do', 'did', 'finished'], a: 1, e: 'السؤال بـ {Did} فالجواب القصير {they did}.', w: ['السؤال في الماضي.', '', 'الجواب القصير يكون بالأداة لا بالفعل.']}]}
   ],
@@ -123,7 +123,7 @@ STEP.L({
   parts: [
     {h: 'am / is / are',
      b: 'فعل {to be} (am / is / are) يقابل «يكون» بالعربي. العربية تحذفه، الإنجليزية لا.\nنقول بالعربي «أنا طالب»، لكن بالإنجليزي لازم: {I am a student.}\n*I* ← am\n*He / She / It* (أو اسم مفرد) ← is\n*You / We / They* (أو جمع) ← are',
-     ex: [['I am tired.', 'أنا تعبان.'], ['My sister is a doctor.', 'أختي طبيبة.'], ['The books are on the table.', 'الكتب على الطاولة.']],
+     ex: [['I am tired.', 'أنا متعب.'], ['My sister is a doctor.', 'أختي طبيبة.'], ['The books are on the table.', 'الكتب على الطاولة.']],
      simple: 'كل جملة إنجليزية لازم فيها فعل. لو ما فيه فعل عادي (يأكل، يذهب)، نحط am/is/are.\n{She happy} ✗ ← {She is happy} ✓\nأنا = am، واحد = is، أكثر من واحد أو أنت = are.',
      ch: [{k: 'be', q: 'My friends ___ at the café.', o: ['is', 'am', 'are'], a: 2, e: '{My friends} جمع، فنستخدم {are}.', w: ['is للمفرد.', 'am مع I فقط.', '']},
           {k: 'be', q: 'Choose the correct sentence.', o: ['He very busy today.', 'He is very busy today.', 'He are very busy today.'], a: 1, e: 'الجملة تحتاج فعلًا، و{He} يأخذ {is}.', w: ['ينقصها فعل يكون. العربية تحذفه، الإنجليزية لا.', '', 'are للجمع و you.']}]},
@@ -167,7 +167,7 @@ STEP.L({
     {k: 'rd-detail', p: 'R04b', q: 'What is Nora doing now?', o: ['Teaching', 'Cooking', 'Shopping'], a: 2, e: 'النص: {Today is Saturday, so she is shopping with her sister}.', w: ['هذا عملها في الأيام العادية.', 'لم يُذكر.', '']},
     {k: 'rd-detail', p: 'R04b', q: 'When does Nora work?', o: ['On weekdays', 'On Saturdays', 'Every evening'], a: 0, e: 'النص: {She teaches from Sunday to Thursday}.', w: ['', 'السبت إجازة تتسوق فيها.', 'لم يُذكر.']}
   ],
-  words: [['tired', 'متعب'], ['busy', 'مشغول'], ['at the moment', 'في هذه اللحظة'], ['quiet', 'هادئ'], ['library', 'مكتبة'], ['prepare', 'يستعد'], ['weather', 'الطقس'], ['expensive', 'غالي']]
+  words: [['tired', 'متعب'], ['busy', 'مشغول'], ['at the moment', 'في هذه اللحظة'], ['quiet', 'هادئ'], ['library', 'مكتبة'], ['prepare (for)', 'يُجهّز / يستعد لـ'], ['weather', 'الطقس'], ['expensive', 'غالي']]
 });
 STEP.passages.R04 = {t: 'Omar', txt: 'Omar is a student. He studies engineering at King Saud University. He usually takes the bus to the university at 7 a.m. Right now, he is sitting in the library. He is preparing for an English test next week. He likes English, but he thinks grammar is difficult.', g: {engineering: 'هندسة', usually: 'عادةً', library: 'مكتبة', preparing: 'يستعد', difficult: 'صعب'}};
 STEP.passages.R04b = {t: 'Nora', txt: 'Nora is a teacher. She teaches from Sunday to Thursday at a girls\' school in Dammam. She loves her job. Today is Saturday, so she is shopping with her sister at the mall. They are buying presents for their mother\'s birthday.', g: {teaches: 'تُدرّس', presents: 'هدايا', mall: 'مجمع تجاري'}};
@@ -230,7 +230,7 @@ STEP.L({
      ch: [{k: 'art', q: 'I saw a cat. ___ cat was black.', o: ['A', 'The', 'An'], a: 1, e: 'القطة ذُكرت قبل، فصارت معروفة ← {The}.', w: ['A للمرة الأولى.', '', 'cat تبدأ بصوت ساكن، والشيء معروف.']}]},
     {h: 'المعدود وغير المعدود',
      b: 'المعدود: يُعد ويُجمع: {a book → books}, {a child → children}.\nغير المعدود: لا يُجمع ولا يأخذ a: {water}, {money}, {information}, {advice}, {furniture}, {news}.\n{many} مع المعدود الجمع: {many books}.\n{much} مع غير المعدود: {much water}.\n{some} في الإثبات، {any} في النفي والسؤال.',
-     ex: [['How many students are there?', 'كم عدد الطلاب؟'], ['I don\'t have much time.', 'ليس لدي وقت كثير.'], ['Can I have some water?', 'ممكن شوية ماء؟']],
+     ex: [['How many students are there?', 'كم عدد الطلاب؟'], ['I don\'t have much time.', 'ليس لدي وقت كثير.'], ['Can I have some water?', 'ممكن بعض الماء؟']],
      simple: 'تقدر تقول «واحد، اثنين، ثلاثة» قبله؟ ← معدود ← many.\nلا؟ (ماء، فلوس، معلومات) ← much.\nوانتبه: {informations} و{advices} خطأ دائمًا.',
      ch: [{k: 'count', q: 'How ___ money do you need?', o: ['many', 'much', 'a'], a: 1, e: '{money} غير معدود ← {much}.', w: ['many للمعدود الجمع.', '', 'لا تأتي a مع غير المعدود.']}]}
   ],

@@ -25,7 +25,7 @@ STEP.L({
     {k: 'rd-vocab', q: 'She was reluctant to lend him money because he never pays back. "Reluctant" means:', o: ['unwilling', 'happy', 'quick'], a: 0, e: 'لأنه لا يرد المال ← غير راغبة.', w: ['', 'السبب يمنع السعادة.', 'لا دليل.']},
     {k: 'v-context', q: 'The company had to postpone the meeting until next week. "Postpone" means:', o: ['cancel forever', 'delay', 'start'], a: 1, e: '{until next week} ← تأجيل.', w: ['until next week يعني أنه سيعقد لاحقًا.', '', 'عكس المعنى.']}
   ],
-  words: [['frail', 'ضعيف'], ['exhausted', 'منهك'], ['ancient', 'قديم جدًا'], ['prohibited', 'ممنوع'], ['scarce', 'نادر'], ['reluctant', 'متردد'], ['postpone', 'يؤجل'], ['diligent', 'مجتهد']]
+  words: [['frail', 'ضعيف'], ['exhausted', 'منهك'], ['ancient', 'قديم جدًا'], ['prohibited', 'ممنوع'], ['scarce', 'نادر'], ['reluctant', 'غير راغب / متردد'], ['postpone', 'يؤجل'], ['diligent', 'مجتهد']]
 });
 
 STEP.L({
@@ -81,7 +81,7 @@ STEP.L({
     {k: 'rd-sent', q: '"Because the bridge had been closed for repairs, drivers had to take a longer road." Why did drivers take a longer road?', o: ['They liked it.', 'The bridge was closed.', 'It was faster.'], a: 1, e: 'السبب بعد {Because}.', w: ['لم يُذكر.', '', 'الطريق أطول وليس أسرع.']},
     {k: 'rd-sent', q: '"The report, written by two engineers from the ministry, shows that the dam is safe." What does the report show?', o: ['the engineers are from the ministry', 'the dam is safe', 'the report is new'], a: 1, e: 'الفعل الرئيسي {shows} وبعده المعلومة.', w: ['هذه معلومة جانبية.', '', 'لم يُذكر.']}
   ],
-  words: [['recommend', 'يوصي'], ['announce', 'يعلن'], ['repair', 'إصلاح'], ['ministry', 'وزارة'], ['dam', 'سد'], ['popular', 'شائع'], ['electricity', 'كهرباء'], ['scientist', 'عالِم']]
+  words: [['recommend', 'يوصي'], ['announce', 'يعلن'], ['repair', 'إصلاح'], ['ministry', 'وزارة'], ['dam', 'سد'], ['popular', 'رائج / محبوب'], ['electricity', 'كهرباء'], ['scientist', 'عالِم']]
 });
 
 STEP.L({
@@ -154,7 +154,7 @@ STEP.L({
      ch: [{k: 'pp-vs-past', q: 'She ___ in Riyadh since 2015.', o: ['lives', 'lived', 'has lived', 'is living'], a: 2, e: 'الاختيارات أزمنة. الدليل {since 2015} ← مضارع تام.', w: ['since تحتاج تامًا.', 'الماضي البسيط لا يأتي مع since هنا.', '', 'غير مناسب مع since للحالة.']}]},
     {h: 'الأنماط الأكثر تكرارًا',
      b: 'حسب تجارب المختبرين (مصدر غير رسمي) الأنماط الأشهر:\nالأزمنة ومؤشراتها · مطابقة الفاعل والفعل · المبني للمجهول · الشرط · أدوات الربط (although / despite) · الضمائر الموصولة · ing أو to · المقارنة.\nكل هذه درستها، وهنا تجمعها بأسئلة بمستوى الاختبار.',
-     ex: [['If I had known, I would have helped.', 'لو كنت أعلم، لساعدت.']],
+     ex: [['If I had known, I would have helped.', 'لو كنت أعلم، لكنت ساعدت.']],
      simple: 'كل سؤال = قاعدة واحدة. حدّدها قبل ما تختار.',
      ch: [{k: 'passive', q: 'The results ___ by the committee next week.', o: ['will announce', 'will be announced', 'announced', 'are announcing'], a: 1, e: 'النتائج لا تعلن نفسها + {next week} ← {will be announced}.', w: ['يجعل النتائج هي الفاعل.', '', 'ماضٍ.', 'المعنى معلوم لا مجهول.']}]}
   ],
@@ -258,5 +258,5 @@ STEP.L({
     {t: 'err', k: 'ca-err', q: '[[Although]] he studied hard, [[but]] he [[failed]] the [[exam]].', a: 1, e: 'لا نجمع {Although} و{but} في جملة واحدة. احذف but.', w: ['صحيحة.', '', 'صحيحة.', 'صحيحة.']},
     {k: 'rd-infer', q: '"Ahmed put on his heavy coat and gloves before leaving." It can be inferred that ___.', o: ['it was cold outside', 'Ahmed was going to swim', 'Ahmed was late'], a: 0, e: 'المعطف الثقيل والقفازات ← برد.', w: ['', 'عكس الدليل.', 'لا دليل.']}
   ],
-  words: [['eliminate', 'يستبعد'], ['guess', 'تخمين'], ['flag', 'يعلّم'], ['strategy', 'استراتيجية'], ['option', 'اختيار'], ['support', 'يدعم'], ['immediately', 'فورًا'], ['detail', 'تفصيل']]
+  words: [['eliminate', 'يستبعد'], ['guess', 'تخمين'], ['flag', 'يضع علامة على'], ['strategy', 'استراتيجية'], ['option', 'اختيار'], ['support', 'يدعم'], ['immediately', 'فورًا'], ['detail', 'تفصيل']]
 });
