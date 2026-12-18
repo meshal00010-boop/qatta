@@ -113,7 +113,7 @@ STEP.bank.ls = [
 STEP.bank.gr = [
   {k: 'pp-vs-past', q: 'By the end of next year, she ___ here for a decade.', o: ['works', 'will have worked', 'has worked', 'worked'], a: 1, e: '{By the end of next year} ← مستقبل تام: will have + V3.', w: ['', '', 'لا يناسب المستقبل.', 'ماضٍ.']},
   {k: 'passive', q: 'The suspect is believed ___ the country last night.', o: ['to leave', 'to have left', 'leaving', 'left'], a: 1, e: 'حدث سابق للاعتقاد ← {to have left}.', w: ['لا يدل على السبق.', '', '', '']},
-  {k: 'cond', q: 'Had I known about the traffic, I ___ earlier.', o: ['would leave', 'will leave', 'would have left', 'left'], a: 2, e: '{Had I known} = If I had known ← شرط ثالث.', w: ['شرط ثانٍ.', '', 'خطأ.', 'خطأ.']},
+  {k: 'cond', q: 'Had I known about the traffic, I ___ earlier.', o: ['would leave', 'will leave', 'would have left', 'left'], a: 2, e: '{Had I known} = If I had known ← شرط ثالث.', w: ['شرط ثانٍ.', 'شرط أول، والسياق ندم على الماضي.', '', 'الشرط الثالث يحتاج would have + V3.']},
   {k: 'conj', q: 'The plan was rejected, ___ it had the support of most members.', o: ['because', 'even though', 'so', 'unless'], a: 1, e: 'تضاد: رُفضت رغم الدعم.', w: ['ليس سببًا.', '', 'ليس نتيجة.', 'شرط.']},
   {k: 'rel', q: 'The scientist, ___ research changed medicine, received a prize.', o: ['who', 'whose', 'which', 'whom'], a: 1, e: 'بحثه (ملكية) ← {whose}.', w: ['تحتاج فعلًا بعدها مباشرة.', '', 'للأشياء.', 'مفعول.']},
   {k: 'sva', q: 'Neither of the answers ___ correct.', o: ['are', 'is', 'were', 'have'], a: 1, e: '{Neither of} + جمع ← فعل مفرد في الأسلوب الرسمي.', w: ['', '', '', '']},
@@ -138,7 +138,7 @@ STEP.bank.ca = [
   {t: 'err', k: 'ca-err', q: 'Every student [[have]] to bring [[his]] own [[books]] to [[the]] exam.', a: 0, e: '{Every student} مفرد ← {has}.', w: ['', '', '', '']},
   {t: 'err', k: 'ca-err', q: 'The weather [[was]] so [[cold]] [[that]] we [[stayed]] at home [[during]] three days.', a: 4, e: 'مع مدة رقمية نستخدم {for three days}.', w: ['', '', '', '', '']},
   {t: 'err', k: 'ca-err', q: 'He [[has]] [[went]] to [[the]] bank [[already]].', a: 1, e: 'بعد has التصريف الثالث {gone}.', w: ['', '', '', '']},
-  {t: 'err', k: 'ca-err', q: 'This is [[the]] [[most]] [[easiest]] question [[in]] the test.', a: 2, e: 'لا نجمع {most} مع est ← {easiest} وحدها أو {most easy}.', w: ['', '', '', '']},
+  {t: 'err', k: 'ca-err', q: 'This is [[the]] [[most easiest]] question [[in]] [[the]] test.', a: 1, e: 'لا نجمع {most} مع est ← {the easiest}.', w: ['', '', '', '']},
   {t: 'err', k: 'ca-err', q: 'The man [[which]] [[lives]] next door [[is]] a [[famous]] writer.', a: 0, e: 'الإنسان ← {who}.', w: ['', '', '', '']},
   {t: 'err', k: 'ca-err', q: 'I [[am]] looking forward [[to]] [[see]] you [[soon]].', a: 2, e: '{look forward to} + ing ← {seeing}.', w: ['', '', '', '']},
   {t: 'err', k: 'ca-err', q: '[[Despite]] the rain was heavy, [[the]] match [[continued]] [[as planned]].', a: 0, e: 'بعدها جملة ← {Although}.', w: ['', '', '', '']},
@@ -146,7 +146,7 @@ STEP.bank.ca = [
   {t: 'err', k: 'ca-err', q: 'There [[are]] [[a lot of]] [[furnitures]] in [[the]] room.', a: 2, e: '{furniture} غير معدود ← بدون s ومعه {is}.', w: ['', '', '', '']},
   {t: 'err', k: 'ca-err', q: 'If he [[would have]] studied, he [[would have]] [[passed]] [[the]] test.', a: 0, e: 'جملة if في الشرط الثالث ← {had studied}.', w: ['', '', '', '']},
   {k: 'ca-best', q: 'Choose the correct sentence.', o: ['Neither Ali nor his brothers was at home.', 'Neither Ali nor his brothers were at home.', 'Neither Ali or his brothers were at home.', 'Neither Ali nor his brothers is at home.'], a: 1, e: 'نطابق الأقرب {brothers} ← {were}، و neither مع nor.', w: ['', '', 'neither تأتي مع nor.', '']},
-  {k: 'ca-best', q: 'Choose the correct sentence.', o: ['The book what I bought is good.', 'The book that I bought it is good.', 'The book that I bought is good.', 'The book which I bought him is good.'], a: 2, e: 'ضمير موصول صحيح بدون تكرار المفعول.', w: ['what ليست موصولة هنا.', 'تكرار it.', '', 'خطأ.']},
+  {k: 'ca-best', q: 'Choose the correct sentence.', o: ['The book what I bought is good.', 'The book that I bought it is good.', 'The book that I bought is good.', 'The book who I bought is good.'], a: 2, e: 'ضمير موصول صحيح بدون تكرار المفعول.', w: ['what ليست موصولة هنا.', 'تكرار it.', '', 'who للإنسان، والكتاب شيء.']},
   {k: 'ca-best', q: 'Choose the correct sentence.', o: ['She suggested to go to the beach.', 'She suggested going to the beach.', 'She suggested go to the beach.', 'She suggested goes to the beach.'], a: 1, e: '{suggest} + ing.', w: ['', '', '', '']},
   {k: 'ca-order', q: 'Choose the best order: (1) As a result, the company hired fifty new workers. (2) Last year, sales of the company\'s new phone doubled. (3) This success also made its shares more valuable.', o: ['2-1-3', '1-2-3', '3-2-1'], a: 0, e: 'الحدث (2) ← النتيجة {As a result} (1) ← نتيجة إضافية {This success also} (3).', w: ['', 'As a result لا تبدأ الفقرة.', 'This لا تبدأ الفقرة.']},
   {k: 'ca-best', q: 'Choose the sentence that is grammatically correct.', o: ['Hardly I had arrived when it started to rain.', 'Hardly had I arrived when it started to rain.', 'Hardly I arrived when it started to rain.', 'Hardly had I arrive when it started to rain.'], a: 1, e: 'بعد {Hardly} في البداية نقدّم الفعل المساعد: {had I arrived}.', w: ['', '', '', 'نحتاج V3.']}

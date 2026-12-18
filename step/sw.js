@@ -1,5 +1,5 @@
 /* STEP coach service worker: offline shell + daily reminder push */
-const V = 'step-v2';
+const V = 'step-v3';
 const FILES = ['./', 'index.html', 'app.css', 'fonts.css', 'manifest.json', '../config.js',
   'data/core.js', 'data/phase1.js', 'data/phase2.js', 'data/phase3.js', 'data/bank.js', 'data/extra.js',
   'js/icons.js', 'js/core.js', 'js/player.js', 'js/mock.js', 'js/screens.js',

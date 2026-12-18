@@ -58,7 +58,7 @@ STEP.L({
     {k: 'pp-vs-past', q: 'I ___ my grandmother last weekend.', o: ['have visited', 'visited', 'visit'], a: 1, e: '{last weekend} وقت محدد ← {visited}.', w: ['لا تام مع وقت محدد.', '', 'مضارع.']},
     {k: 'pp-vs-past', q: '___ you ever ___ a camel?', o: ['Did / ride', 'Have / ridden', 'Have / rode'], a: 1, e: '{ever} ← مضارع تام: {Have} + {ridden}.', w: ['ever في الحياة عمومًا ← تام.', '', 'rode تصريف ثانٍ.']},
     {k: 'pp-vs-past', q: 'The match ___ two hours ago.', o: ['has started', 'started', 'starts'], a: 1, e: '{ago} ← ماضٍ بسيط.', w: ['لا يأتي التام مع ago.', '', 'مضارع.']},
-    {k: 'pp-vs-past', q: 'Look! I ___ my finger.', o: ['cut', 'have cut', 'am cut'], a: 1, e: 'حدث للتو وأثره ظاهر الآن ← {have cut}.', w: ['cut قد تكون ماضيًا، لكن Look! تشير لأثر حالي ← التام أنسب.', '', 'تركيب غير صحيح.']}
+    {k: 'pp-vs-past', q: 'Look! I ___ just cut my finger.', o: ['am', 'have', 'was'], a: 1, e: '{just} = للتو، والأثر ظاهر الآن ← مضارع تام {have just cut}.', w: ['am لا تأتي قبل التصريف الثالث هنا.', '', 'was + cut تركيب غير صحيح هنا.']}
   ],
   words: [['already', 'بالفعل'], ['yet', 'بعد'], ['ever', 'من قبل'], ['just', 'للتو'], ['recently', 'مؤخرًا'], ['wallet', 'محفظة'], ['lose / lost', 'يفقد / فقد'], ['so far', 'حتى الآن']]
 });
@@ -111,7 +111,7 @@ STEP.L({
     {k: 'modal', q: 'Students ___ use phones during the exam. It\'s not allowed.', o: ['mustn\'t', 'don\'t have to', 'should'], a: 0, e: '{not allowed} = ممنوع ← {mustn\'t}.', w: ['', 'تعني غير مطلوب، والمقصود ممنوع.', 'عكس المعنى.']},
     {k: 'modal', q: 'She ___ speak Chinese very well.', o: ['can', 'cans', 'can to'], a: 0, e: '{can} لا تتغير مع الفاعل.', w: ['', 'لا s.', 'لا to.']},
     {k: 'modal', q: '___ I open the window? — Sure.', o: ['May', 'Must', 'Should to'], a: 0, e: 'طلب إذن ← {May I...?}', w: ['', 'must إلزام لا إذن.', 'تركيب خاطئ.']},
-    {k: 'modal', q: 'He isn\'t answering. He ___ be asleep.', o: ['might', 'should', 'has'], a: 0, e: 'احتمال ← {might}.', w: ['', 'should نصيحة.', 'has لا يناسب be.']},
+    {k: 'modal', q: 'He isn\'t answering. He ___ be asleep.', o: ['might', 'doesn\'t', 'has'], a: 0, e: 'احتمال ← {might}.', w: ['', 'لا نستخدم doesn\'t مع be.', 'has لا يناسب be.']},
     {k: 'modal', q: 'Doctors ___ work at night sometimes.', o: ['has to', 'have to', 'must to'], a: 1, e: '{Doctors} جمع ← {have to}.', w: ['has للمفرد.', '', 'لا to بعد must.']},
     {k: 'modal', q: 'Choose the correct sentence.', o: ['Does he can drive?', 'Can he drive?', 'Can he drives?'], a: 1, e: 'السؤال بتقديم {Can}، بدون do وبدون s.', w: ['لا do مع can.', '', 'لا s.']}
   ],
@@ -123,7 +123,7 @@ STEP.L({
   skills: ['comp'], gen: ['comp'], quizN: 7,
   parts: [
     {h: 'المقارنة بين شيئين',
-     b: 'صفة قصيرة (مقطع واحد): نضيف *er* + *than*: {tall → taller than}\nصفة طويلة: *more* + صفة + *than*: {more expensive than}\nصفة تنتهي بـ y: {happy → happier}\nحرف علة بين ساكنين: نضاعف: {big → bigger}',
+     b: 'صفة قصيرة (مقطع واحد): نضيف *er* + *than*: {tall → taller than}\nصفة طويلة: *more* + صفة + *than*: {more expensive than}\nصفة تنتهي بـ y: {happy → happier}\nساكن + حرف علة واحد + ساكن: نضاعف الأخير: {big → bigger}',
      ex: [['Riyadh is bigger than Abha.', 'الرياض أكبر من أبها.'], ['This phone is more expensive than that one.', 'هذا الجوال أغلى من ذاك.']],
      simple: 'كلمة قصيرة ← er\nكلمة طويلة ← more\nولا تجمعهم أبدًا: {more taller} ✗',
      ch: [{k: 'comp', q: 'Math is ___ than English for me.', o: ['difficult', 'more difficult', 'difficulter'], a: 1, e: '{difficult} صفة طويلة ← {more difficult than}.', w: ['المقارنة تحتاج more أو er.', '', 'الصفات الطويلة لا تأخذ er.']}]},
@@ -143,7 +143,7 @@ STEP.L({
     {k: 'comp', q: 'This is the ___ movie I have ever seen.', o: ['worse', 'worst', 'baddest'], a: 1, e: '{the} + تفضيل لـ {bad} ← {worst}.', w: ['worse للمقارنة.', '', 'bad شاذة.']},
     {k: 'comp', q: 'Today is ___ than yesterday.', o: ['hotter', 'hoter', 'more hot'], a: 0, e: '{hot}: ساكن + علة + ساكن ← نضاعف t: {hotter}.', w: ['', 'يجب مضاعفة t.', 'hot قصيرة فتأخذ er.']},
     {k: 'comp', q: 'She is the ___ person I know.', o: ['most intelligent', 'more intelligent', 'intelligentest'], a: 0, e: 'صفة طويلة + {the} ← {the most intelligent}.', w: ['', 'more للمقارنة بين اثنين.', 'الطويلة لا تأخذ est.']},
-    {k: 'comp', q: 'Is Jeddah ___ than Riyadh?', o: ['more humid', 'most humid', 'humider than'], a: 0, e: '{humid} من مقطعين ← {more humid than}.', w: ['', 'most للتفضيل.', 'than مكررة، والصياغة غير شائعة.']},
+    {k: 'comp', q: 'Is Jeddah ___ than Riyadh?', o: ['more humid', 'most humid', 'humid'], a: 0, e: '{humid} من مقطعين ← {more humid than}.', w: ['', 'most للتفضيل.', 'than تحتاج صيغة المقارنة.']},
     {k: 'comp', q: 'My brother is ___ than me.', o: ['more old', 'older', 'oldest'], a: 1, e: '{old} قصيرة ← {older}.', w: ['القصيرة تأخذ er.', '', 'est للتفضيل.']},
     {k: 'comp', q: 'This exercise is ___ easier than the last one.', o: ['much', 'more', 'most'], a: 0, e: 'لتقوية المقارنة نستخدم {much}: {much easier}.', w: ['', 'easier فيها er أصلًا، لا نضيف more.', 'لا معنى لها هنا.']},
     {k: 'comp', q: 'He runs as ___ as a cheetah.', o: ['fast', 'faster', 'fastest'], a: 0, e: 'بين as ... as الصفة بأصلها.', w: ['', 'لا er هنا.', 'لا est هنا.']}

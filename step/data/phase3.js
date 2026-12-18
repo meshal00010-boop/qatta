@@ -181,7 +181,7 @@ STEP.L({
      b: 'الاستماع حوالي 20% من الاختبار. محادثات ومقاطع قصيرة، وحسب تجارب المختبرين يُسمع المقطع *مرة واحدة* غالبًا.\nالطريقة:\n1) اقرأ السؤال والاختيارات *قبل* الاستماع إن أمكن.\n2) حدّد ما تبحث عنه: مكان؟ وقت؟ رقم؟ سبب؟\n3) استمع للكلمات المفتاحية فقط، لا تترجم كل كلمة.\n4) انتبه لـ {but}, {actually}, {instead}: الجواب غالبًا بعدها.',
      ex: [['A: Shall we meet at 5? B: Actually, 6 is better for me.', 'الجواب: 6 (بعد actually).']],
      simple: 'ما تحتاج تفهم كل شيء. تحتاج تلقط الكلمة اللي يسأل عنها السؤال.',
-     ch: [{t: 'listen', k: 'ls-detail', p: 'A26', q: 'What time will they meet?', o: ['5:00', '6:00', '7:00'], a: 1, e: 'قال: {Actually, six is better for me} ووافق الآخر.', w: ['تغيّر الموعد بعد actually.', '', 'لم يُذكر.']}]},
+     ch: [{t: 'listen', k: 'ls-detail', p: 'A26', q: 'What time will they meet?', o: ['5:00', '6:00', '7:00'], a: 1, e: 'قالت: {Actually, six is better for me} ووافق الآخر.', w: ['تغيّر الموعد بعد actually.', '', 'لم يُذكر.']}]},
     {h: 'أسئلة الاستنتاج المسموع',
      b: 'أسئلة مثل: أين تدور المحادثة؟ ما علاقة المتحدثين؟\nالكلمات تكشف المكان: {menu, order, bill} ← مطعم · {flight, gate, boarding} ← مطار · {prescription, symptoms} ← عيادة/صيدلية.',
      ex: [['Can I see your boarding pass?', 'غالبًا في المطار.']],
@@ -192,18 +192,18 @@ STEP.L({
     {t: 'listen', k: 'ls-detail', p: 'A26c', q: 'How much does the jacket cost after the discount?', o: ['200 riyals', '150 riyals', '100 riyals'], a: 1, e: 'السعر 200 والخصم 50 ← {It\'s 150 now}.', w: ['هذا قبل الخصم.', '', 'لم يُذكر.']},
     {t: 'listen', k: 'ls-main', p: 'A26c', q: 'What is the woman doing?', o: ['Buying a jacket', 'Returning a jacket', 'Selling clothes'], a: 0, e: 'تسأل عن السعر والمقاس لتشتري.', w: ['', 'لم تذكر الإرجاع.', 'هي الزبونة.']},
     {t: 'listen', k: 'ls-detail', p: 'A26c', q: 'What size does she need?', o: ['Small', 'Medium', 'Large'], a: 1, e: 'قالت: {Do you have it in medium?}', w: ['', '', 'المقاس المعروض large.']},
-    {t: 'listen', k: 'ls-infer', p: 'A26d', q: 'What is the relationship between the speakers?', o: ['Teacher and student', 'Doctor and patient', 'Two friends'], a: 0, e: 'كلمات: {assignment}, {deadline}, {extra day} ← طالب ومعلم.', w: ['', 'لا كلمات طبية.', 'الطلب رسمي عن واجب.']},
+    {t: 'listen', k: 'ls-infer', p: 'A26d', q: 'What is the relationship between the speakers?', o: ['Teacher and student', 'Doctor and patient', 'Two friends'], a: 0, e: 'كلمات: {assignment}, {deadline}, {extra day} ← طالب ومعلمة.', w: ['', 'لا كلمات طبية.', 'الطلب رسمي عن واجب.']},
     {t: 'listen', k: 'ls-detail', p: 'A26d', q: 'Why did the student not finish the assignment?', o: ['He was sick.', 'He forgot.', 'His computer broke.'], a: 0, e: 'قال: {I was sick for two days}.', w: ['', 'لم يقل ذلك.', 'لم يُذكر.']},
-    {t: 'listen', k: 'ls-detail', p: 'A26d', q: 'When is the new deadline?', o: ['Today', 'Tomorrow', 'Next week'], a: 1, e: 'قال المعلم: {You can send it tomorrow}.', w: ['', '', 'لم يُذكر.']},
+    {t: 'listen', k: 'ls-detail', p: 'A26d', q: 'When is the new deadline?', o: ['Today', 'Tomorrow', 'Next week'], a: 1, e: 'قالت المعلمة: {You can send it tomorrow}.', w: ['', '', 'لم يُذكر.']},
     {t: 'listen', k: 'ls-main', p: 'A26e', q: 'What is the announcement about?', o: ['A flight delay', 'A lost bag', 'A new airport'], a: 0, e: 'الإعلان عن تأخر رحلة بسبب الطقس.', w: ['', 'لم يُذكر.', 'لم يُذكر.']},
     {t: 'listen', k: 'ls-detail', p: 'A26e', q: 'Why is the flight delayed?', o: ['Technical problem', 'Bad weather', 'Late crew'], a: 1, e: '{due to bad weather}.', w: ['لم يُذكر.', '', 'لم يُذكر.']}
   ],
   words: [['actually', 'في الحقيقة'], ['prescription', 'وصفة طبية'], ['discount', 'خصم'], ['size', 'مقاس'], ['assignment', 'واجب'], ['deadline', 'آخر موعد'], ['announcement', 'إعلان'], ['delay', 'تأخير']]
 });
-STEP.passages.A26 = {t: 'Meeting time', au: [['M', 'Hi Sami, shall we meet at five to study for the test?'], ['F', 'Actually, six is better for me. I have a class until half past five.'], ['M', 'OK, no problem. Six at the library then.']]};
+STEP.passages.A26 = {t: 'Meeting time', au: [['M', 'Hi Sara, shall we meet at five to study for the test?'], ['F', 'Actually, six is better for me. I have a class until half past five.'], ['M', 'OK, no problem. Six at the library then.']]};
 STEP.passages.A26b = {t: 'Pharmacy', au: [['F', 'Good evening. I have a prescription from my doctor.'], ['M', 'Let me see. Take these tablets twice a day, after meals.'], ['F', 'Should I take them with water?'], ['M', 'Yes, with a full glass of water. And don\'t drive if you feel sleepy.']]};
 STEP.passages.A26c = {t: 'Shopping', au: [['F', 'Excuse me, how much is this jacket?'], ['M', 'It was two hundred riyals, but there is a fifty riyal discount this week. So it\'s one hundred and fifty now.'], ['F', 'That\'s good. This one is large. Do you have it in medium?'], ['M', 'Yes, just a moment. I\'ll bring one for you.']]};
-STEP.passages.A26d = {t: 'Assignment', au: [['M', 'Excuse me, Mr. Adams. I couldn\'t finish the assignment. I was sick for two days.'], ['F', 'I\'m sorry to hear that. Are you feeling better now?'], ['M', 'Yes, thank you. Could I have one extra day?'], ['F', 'All right. You can send it tomorrow, but not later than that.']]};
+STEP.passages.A26d = {t: 'Assignment', au: [['M', 'Excuse me, Ms. Adams. I couldn\'t finish the assignment. I was sick for two days.'], ['F', 'I\'m sorry to hear that. Are you feeling better now?'], ['M', 'Yes, thank you. Could I have one extra day?'], ['F', 'All right. You can send it tomorrow, but not later than that.']]};
 STEP.passages.A26e = {t: 'Airport', au: [['F', 'Attention please. Flight SV 1020 to Jeddah is delayed due to bad weather. The new departure time is 9:45 p.m. Passengers are asked to stay near gate 12. We are sorry for the delay.']]};
 
 STEP.L({

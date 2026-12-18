@@ -34,5 +34,5 @@ STEP.vocabExtra = [
   ['adequate', 'كافٍ', 'Adequate rest.'], ['anticipate', 'يتوقع', 'We anticipate problems.'], ['beneficial', 'مفيد', 'Beneficial effects.'], ['decline', 'انخفاض / ينخفض', 'A decline in sales.'],
   ['emerge', 'يظهر', 'New problems emerged.'], ['enormous', 'هائل', 'An enormous building.'], ['evaluate', 'يقيّم', 'Evaluate your progress.'], ['inevitable', 'حتمي', 'Change is inevitable.'],
   ['obtain', 'يحصل على', 'Obtain a visa.'], ['precise', 'دقيق', 'A precise time.'], ['reluctant', 'متردد', 'He was reluctant to go.'], ['significant', 'ملحوظ / مهم', 'A significant change.'],
-  ['sustain', 'يستديم', 'Sustain growth.'], ['ultimately', 'في النهاية', 'Ultimately, he succeeded.'], ['consequence', 'عاقبة / نتيجة', 'The consequences were serious.'], ['diverse', 'متنوع', 'A diverse population.']
+  ['sustain', 'يُبقي مستمرًا', 'Sustain growth.'], ['ultimately', 'في النهاية', 'Ultimately, he succeeded.'], ['consequence', 'عاقبة / نتيجة', 'The consequences were serious.'], ['diverse', 'متنوع', 'A diverse population.']
 ];

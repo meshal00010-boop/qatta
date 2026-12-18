@@ -498,7 +498,7 @@ C.revisitLesson = async function (id) {
 
 /* ---------- review: spaced mistakes + vocabulary ---------- */
 function vocabQ(x) {
-  const others = shuffle(C.allWords().filter(y => y.m !== x.m)).slice(0, 3).map(y => y.m);
+  const others = [...new Set(shuffle(C.allWords().filter(y => y.m !== x.m)).map(y => y.m))].slice(0, 3);
   const o = shuffle([x.m].concat(others));
   return {id: 'voc:' + x.w, k: 'v-basic', sec: 'vc', lvl: 1, q: `What does "${x.w}" mean?`, o, a: o.indexOf(x.m), e: `{${x.w}} = ${x.m}`, w: o.map(() => ''), word: x.w};
 }
