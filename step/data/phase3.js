@@ -68,7 +68,7 @@ STEP.L({
      simple: 'احذف الكلام بين الأقواس (who/which/that... حروف الجر...). اللي يبقى هو المعنى الأساسي.',
      ch: [{k: 'rd-sent', q: '"The book that my teacher recommended last week was very useful." What was useful?', o: ['the teacher', 'the book', 'last week'], a: 1, e: 'العمود: {The book was useful}.', w: ['المعلم أوصى فقط.', '', 'زمن.']}]},
     {h: 'التتبع خطوة بخطوة',
-     b: 'خطوات:\n١) ضع خطًا تحت الفعل الرئيسي (الذي له زمن).\n٢) اسأل: من/ما الذي يفعل؟ ← الفاعل.\n٣) اربط كلمات الربط: {although}, {because}, {which}.\nهذه المهارة تفيدك في القراءة وفي اكتشاف أخطاء الفاعل والفعل.',
+     b: 'خطوات:\n1) ضع خطًا تحت الفعل الرئيسي (الذي له زمن).\n2) اسأل: من/ما الذي يفعل؟ ← الفاعل.\n3) اربط كلمات الربط: {although}, {because}, {which}.\nهذه المهارة تفيدك في القراءة وفي اكتشاف أخطاء الفاعل والفعل.',
      ex: [['Although the weather was bad, the players, who had trained for months, won the final.', 'العمود: the players won the final.']],
      simple: 'دوّر على الفعل أول. بعدين ارجع ورا وشوف مين فاعله.',
      ch: [{k: 'rd-sent', q: '"Although the weather was bad, the players, who had trained for months, won the final." Who won?', o: ['the weather', 'the players', 'nobody'], a: 1, e: 'العمود: {the players won the final}.', w: ['الطقس في جملة التضاد.', '', 'هناك فائز.']}]}
@@ -117,7 +117,7 @@ STEP.L({
   skills: ['rd-main', 'rd-detail', 'rd-infer', 'rd-ref', 'rd-vocab', 'rd-purpose'], quizN: 8,
   parts: [
     {h: 'أنواع الأسئلة',
-     b: 'القراءة هي القسم الأكبر في STEP (حوالي 40%). الأسئلة تتكرر بستة أنواع:\n١) الفكرة الرئيسية / أفضل عنوان\n٢) معلومة مباشرة {According to the passage}\n٣) الاستنتاج {It can be inferred / implied}\n٤) مرجع الضمير {The word "it" refers to}\n٥) معنى كلمة {The word "X" is closest in meaning to}\n٦) هدف الكاتب {The author\'s purpose is to}',
+     b: 'القراءة هي القسم الأكبر في STEP (حوالي 40%). الأسئلة تتكرر بستة أنواع:\n1) الفكرة الرئيسية / أفضل عنوان\n2) معلومة مباشرة {According to the passage}\n3) الاستنتاج {It can be inferred / implied}\n4) مرجع الضمير {The word "it" refers to}\n5) معنى كلمة {The word "X" is closest in meaning to}\n6) هدف الكاتب {The author\'s purpose is to}',
      ex: [['It can be inferred from the passage that...', 'يمكن أن نستنتج من النص أن...'], ['The word "vital" in paragraph 2 is closest in meaning to...', 'كلمة vital في الفقرة الثانية أقرب معنى لـ...']],
      simple: 'قبل ما تقرأ النص، اقرأ السؤال وحدد نوعه. كل نوع له طريقة.',
      ch: [{k: 'rd-infer', p: 'R24', q: 'It can be inferred that before the new law, many shops ___.', o: ['gave plastic bags for free', 'did not sell food', 'were closed'], a: 0, e: 'القانون يمنع الأكياس المجانية ← قبله كانت تُعطى مجانًا. هذا استنتاج يدعمه النص.', w: ['', 'لا دليل.', 'لا دليل.']}]},
@@ -148,7 +148,7 @@ STEP.L({
   skills: ['sva', 'pp-vs-past', 'passive', 'cond', 'conj', 'rel', 'ger-inf', 'comp'], quizN: 8,
   parts: [
     {h: 'شكل السؤال',
-     b: 'قسم التراكيب (حوالي 30%) غالبًا جملة فيها فراغ وأربعة اختيارات.\nالطريقة في 3 خطوات:\n١) انظر للاختيارات أولًا: ما الذي يتغير؟ (زمن؟ ضمير؟ حرف جر؟)\n٢) ابحث في الجملة عن *الدليل*: كلمة زمن، فاعل مفرد/جمع، since/for، if...\n٣) استبعد، ثم اختر.',
+     b: 'قسم التراكيب (حوالي 30%) غالبًا جملة فيها فراغ وأربعة اختيارات.\nالطريقة في 3 خطوات:\n1) انظر للاختيارات أولًا: ما الذي يتغير؟ (زمن؟ ضمير؟ حرف جر؟)\n2) ابحث في الجملة عن *الدليل*: كلمة زمن، فاعل مفرد/جمع، since/for، if...\n3) استبعد، ثم اختر.',
      ex: [['Options: go / goes / went / gone → the change is tense → look for a time clue.', 'الاختيارات تتغير بالزمن ← ابحث عن كلمة زمن.']],
      simple: 'الاختيارات تقول لك وش القاعدة المطلوبة. الجملة تقول لك الجواب.',
      ch: [{k: 'pp-vs-past', q: 'She ___ in Riyadh since 2015.', o: ['lives', 'lived', 'has lived', 'is living'], a: 2, e: 'الاختيارات أزمنة. الدليل {since 2015} ← مضارع تام.', w: ['since تحتاج تامًا.', 'الماضي البسيط لا يأتي مع since هنا.', '', 'غير مناسب مع since للحالة.']}]},
@@ -178,14 +178,14 @@ STEP.L({
   skills: ['ls-detail', 'ls-main', 'ls-infer'], quizN: 6,
   parts: [
     {h: 'استراتيجية الاستماع',
-     b: 'الاستماع حوالي 20% من الاختبار. محادثات ومقاطع قصيرة، وحسب تجارب المختبرين يُسمع المقطع *مرة واحدة* غالبًا.\nالطريقة:\n١) اقرأ السؤال والاختيارات *قبل* الاستماع إن أمكن.\n٢) حدّد ما تبحث عنه: مكان؟ وقت؟ رقم؟ سبب؟\n٣) استمع للكلمات المفتاحية فقط، لا تترجم كل كلمة.\n٤) انتبه لـ {but}, {actually}, {instead}: الجواب غالبًا بعدها.',
+     b: 'الاستماع حوالي 20% من الاختبار. محادثات ومقاطع قصيرة، وحسب تجارب المختبرين يُسمع المقطع *مرة واحدة* غالبًا.\nالطريقة:\n1) اقرأ السؤال والاختيارات *قبل* الاستماع إن أمكن.\n2) حدّد ما تبحث عنه: مكان؟ وقت؟ رقم؟ سبب؟\n3) استمع للكلمات المفتاحية فقط، لا تترجم كل كلمة.\n4) انتبه لـ {but}, {actually}, {instead}: الجواب غالبًا بعدها.',
      ex: [['A: Shall we meet at 5? B: Actually, 6 is better for me.', 'الجواب: 6 (بعد actually).']],
      simple: 'ما تحتاج تفهم كل شيء. تحتاج تلقط الكلمة اللي يسأل عنها السؤال.',
      ch: [{t: 'listen', k: 'ls-detail', p: 'A26', q: 'What time will they meet?', o: ['5:00', '6:00', '7:00'], a: 1, e: 'قال: {Actually, six is better for me} ووافق الآخر.', w: ['تغيّر الموعد بعد actually.', '', 'لم يُذكر.']}]},
     {h: 'أسئلة الاستنتاج المسموع',
      b: 'أسئلة مثل: أين تدور المحادثة؟ ما علاقة المتحدثين؟\nالكلمات تكشف المكان: {menu, order, bill} ← مطعم · {flight, gate, boarding} ← مطار · {prescription, symptoms} ← عيادة/صيدلية.',
      ex: [['Can I see your boarding pass?', 'غالبًا في المطار.']],
-     simple: 'اجمع ٢ أو ٣ كلمات من نفس العالم، وتعرف المكان.',
+     simple: 'اجمع 2 أو 3 كلمات من نفس العالم، وتعرف المكان.',
      ch: [{t: 'listen', k: 'ls-infer', p: 'A26b', q: 'Where is this conversation probably taking place?', o: ['In a restaurant', 'In a bank', 'At a pharmacy'], a: 2, e: 'كلمات: {prescription}, {tablets}, {twice a day} ← صيدلية.', w: ['لا قائمة ولا طلب أكل.', 'لا حساب ولا مال.', '']}]}
   ],
   pool: [
@@ -211,7 +211,7 @@ STEP.L({
   skills: ['ca-err', 'ca-best', 'ca-order'], quizN: 7,
   parts: [
     {h: 'اكتشاف الخطأ',
-     b: 'جملة فيها أربعة أجزاء محددة، وجزء واحد خاطئ.\nافحص كل جزء بقائمة ثابتة:\n١) الفعل: هل يطابق الفاعل؟ هل الزمن صحيح؟\n٢) الضمير: فاعل/مفعول/ملكية صحيح؟\n٣) الكلمة: اسم أم صفة أم ظرف في مكانها؟\n٤) حرف الجر والأدوات.\nملاحظة: بعض المصادر غير الرسمية تذكر أن هذا القسم صار أصغر أو اندمج في التراكيب. نتدرب عليه لأن مهاراته تفيدك في الحالتين.',
+     b: 'جملة فيها أربعة أجزاء محددة، وجزء واحد خاطئ.\nافحص كل جزء بقائمة ثابتة:\n1) الفعل: هل يطابق الفاعل؟ هل الزمن صحيح؟\n2) الضمير: فاعل/مفعول/ملكية صحيح؟\n3) الكلمة: اسم أم صفة أم ظرف في مكانها؟\n4) حرف الجر والأدوات.\nملاحظة: بعض المصادر غير الرسمية تذكر أن هذا القسم صار أصغر أو اندمج في التراكيب. نتدرب عليه لأن مهاراته تفيدك في الحالتين.',
      ex: [['She [[go]] to school [[every]] day [[with]] [[her]] brother. → go ✗ goes ✓', 'الخطأ: الفعل لا يطابق She.']],
      simple: 'لا تقرأ الجملة وتحس. افحص كل جزء بسؤال: وش القاعدة هنا؟',
      ch: [{t: 'err', k: 'ca-err', q: 'My father [[have]] [[worked]] in this company [[for]] twenty [[years]].', a: 0, e: '{My father} مفرد ← {has worked}.', w: ['', 'V3 صحيحة بعد has.', 'for + مدة صحيحة.', 'جمع صحيح بعد twenty.']}]},
@@ -241,12 +241,12 @@ STEP.L({
   parts: [
     {h: 'الوقت',
      b: 'قاعدة عامة للتدريب: حوالي *دقيقة* لسؤال التراكيب، و*دقيقة ونصف* لسؤال القراءة مع قراءة النص.\nإذا سؤال أخذ أكثر من دقيقتين: اختر أفضل تخمين، ضع علامة، وانتقل.\nلا يوجد خصم على الخطأ في الاختبارات المشابهة غالبًا، فلا تترك سؤالًا بدون إجابة. (تحقق من تعليمات يوم الاختبار.)',
-     ex: [['100 questions × ~1.3 min ≈ 2 hours 10 minutes', '١٠٠ سؤال × تقريبًا دقيقة وثلث ≈ ساعتين وعشر دقائق']],
+     ex: [['100 questions × ~1.3 min ≈ 2 hours 10 minutes', '100 سؤال × تقريبًا دقيقة وثلث ≈ ساعتين وعشر دقائق']],
      simple: 'لا تعلق في سؤال. سؤال صعب = نفس درجة سؤال سهل.',
      ch: [{k: 'strat', q: 'You spent 3 minutes on one hard question and are still unsure. What is the best action?', o: ['Keep thinking until you are sure', 'Choose the best guess, flag it, and move on', 'Leave it empty'], a: 1, e: 'الوقت أهم مورد. خمّن تخمينًا ذكيًا وارجع لاحقًا إن بقي وقت.', w: ['تضيع وقت أسئلة أسهل.', '', 'الترك يضمن صفرًا.']}]},
     {h: 'الإقصاء والتخمين الذكي',
      b: 'حتى لو ما تعرف الجواب، استبعد الخطأ الواضح:\n- اختيار فيه خطأ قواعدي واضح.\n- اختيار بكلمات مطلقة ({always}, {never}, {all}) في القراءة.\n- اختيارين معناهم واحد: غالبًا كلاهما خطأ.\n- اختيار صحيح في نفسه لكن لا يجيب على السؤال.\nكل اختيار تستبعده يرفع فرصتك من 25% إلى 33% ثم 50%.',
-     ex: [['4 options → eliminate 2 → 50% chance', '٤ اختيارات ← تستبعد ٢ ← فرصتك ٥٠٪']],
+     ex: [['4 options → eliminate 2 → 50% chance', '4 اختيارات ← تستبعد 2 ← فرصتك 50٪']],
      simple: 'ابدأ بالسؤال: وش الأكيد إنه غلط؟ شيله. الباقي أسهل.',
      ch: [{k: 'strat', q: 'In a reading question, which option is most likely wrong?', o: ['An option with "always" that the text does not support', 'An option that uses a synonym of the text', 'An option that matches the main idea'], a: 0, e: 'الكلمات المطلقة بدون دعم من النص غالبًا خاطئة.', w: ['', 'المرادفات علامة جيدة غالبًا.', 'هذا غالبًا صحيح.']}]}
   ],

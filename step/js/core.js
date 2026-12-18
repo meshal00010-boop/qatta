@@ -374,25 +374,25 @@ C.timerOff = function () { clearInterval(tick); tick = null; };
 /* ---------- achievements ---------- */
 const ACH = C.ACH = [
   {id: 'first', t: 'البداية', d: 'أول جلسة', ok: () => S.totals.q >= 1},
-  {id: 's3', t: '٣ أيام', d: 'سلسلة ٣ أيام', ok: () => C.bestStreak() >= 3},
-  {id: 's7', t: 'أسبوع كامل', d: 'سلسلة ٧ أيام', ok: () => C.bestStreak() >= 7},
-  {id: 's30', t: 'شهر التزام', d: 'سلسلة ٣٠ يومًا', ok: () => C.bestStreak() >= 30},
-  {id: 'q100', t: '١٠٠ سؤال', d: 'أجبت ١٠٠ سؤال', ok: () => S.totals.q >= 100},
-  {id: 'q500', t: '٥٠٠ سؤال', d: 'أجبت ٥٠٠ سؤال', ok: () => S.totals.q >= 500},
-  {id: 'q1000', t: 'ألف سؤال', d: 'أجبت ١٠٠٠ سؤال', ok: () => S.totals.q >= 1000},
-  {id: 'm5', t: '٥ مهارات', d: 'أتقنت ٥ مهارات', ok: () => Object.keys(S.skills).filter(k => C.skillState(k) === 'mastered').length >= 5},
-  {id: 'm15', t: '١٥ مهارة', d: 'أتقنت ١٥ مهارة', ok: () => Object.keys(S.skills).filter(k => C.skillState(k) === 'mastered').length >= 15},
-  {id: 'fix10', t: 'تصحيح', d: 'عالجت ١٠ أخطاء', ok: () => S.mistakes.filter(m => m.fixed).length >= 10},
-  {id: 'w50', t: '٥٠ كلمة', d: 'تعلمت ٥٠ كلمة', ok: () => C.wordsLearned() >= 50},
-  {id: 'w150', t: '١٥٠ كلمة', d: 'تعلمت ١٥٠ كلمة', ok: () => C.wordsLearned() >= 150},
-  {id: 'h10', t: '١٠ ساعات', d: '١٠ ساعات تعلم', ok: () => S.totals.sec >= 36000},
+  {id: 's3', t: '3 أيام', d: 'سلسلة 3 أيام', ok: () => C.bestStreak() >= 3},
+  {id: 's7', t: 'أسبوع كامل', d: 'سلسلة 7 أيام', ok: () => C.bestStreak() >= 7},
+  {id: 's30', t: 'شهر التزام', d: 'سلسلة 30 يومًا', ok: () => C.bestStreak() >= 30},
+  {id: 'q100', t: '100 سؤال', d: 'أجبت 100 سؤال', ok: () => S.totals.q >= 100},
+  {id: 'q500', t: '500 سؤال', d: 'أجبت 500 سؤال', ok: () => S.totals.q >= 500},
+  {id: 'q1000', t: 'ألف سؤال', d: 'أجبت 1000 سؤال', ok: () => S.totals.q >= 1000},
+  {id: 'm5', t: '5 مهارات', d: 'أتقنت 5 مهارات', ok: () => Object.keys(S.skills).filter(k => C.skillState(k) === 'mastered').length >= 5},
+  {id: 'm15', t: '15 مهارة', d: 'أتقنت 15 مهارة', ok: () => Object.keys(S.skills).filter(k => C.skillState(k) === 'mastered').length >= 15},
+  {id: 'fix10', t: 'تصحيح', d: 'عالجت 10 أخطاء', ok: () => S.mistakes.filter(m => m.fixed).length >= 10},
+  {id: 'w50', t: '50 كلمة', d: 'تعلمت 50 كلمة', ok: () => C.wordsLearned() >= 50},
+  {id: 'w150', t: '150 كلمة', d: 'تعلمت 150 كلمة', ok: () => C.wordsLearned() >= 150},
+  {id: 'h10', t: '10 ساعات', d: '10 ساعات تعلم', ok: () => S.totals.sec >= 36000},
   {id: 'ph1', t: 'التأسيس', d: 'أنهيت المرحلة الأولى', ok: () => C.phaseDone(1)},
   {id: 'ph2', t: 'القواعد', d: 'أنهيت المرحلة الثانية', ok: () => C.phaseDone(2)},
   {id: 'ph3', t: 'الفهم', d: 'أنهيت المرحلة الثالثة', ok: () => C.phaseDone(3)},
   {id: 'ph4', t: 'أقسام STEP', d: 'أنهيت المرحلة الرابعة', ok: () => C.phaseDone(4)},
   {id: 'mock1', t: 'أول محاكاة', d: 'أكملت محاكاة كاملة', ok: () => S.mocks.some(m => m.kind === 'full')},
-  {id: 'mock80', t: '80+', d: 'محاكاة كاملة ٨٠ فأكثر', ok: () => S.mocks.some(m => m.kind === 'full' && m.score >= 80)},
-  {id: 'mock90', t: '90+', d: 'محاكاة كاملة ٩٠ فأكثر', ok: () => S.mocks.some(m => m.kind === 'full' && m.score >= 90)}
+  {id: 'mock80', t: '80+', d: 'محاكاة كاملة 80 فأكثر', ok: () => S.mocks.some(m => m.kind === 'full' && m.score >= 80)},
+  {id: 'mock90', t: '90+', d: 'محاكاة كاملة 90 فأكثر', ok: () => S.mocks.some(m => m.kind === 'full' && m.score >= 90)}
 ];
 C.checkAch = function () {
   const got = [];

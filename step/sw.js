@@ -1,11 +1,10 @@
 /* STEP coach service worker: offline shell + daily reminder push */
-const V = 'step-v1';
+const V = 'step-v2';
 const FILES = ['./', 'index.html', 'app.css', 'fonts.css', 'manifest.json', '../config.js',
   'data/core.js', 'data/phase1.js', 'data/phase2.js', 'data/phase3.js', 'data/bank.js', 'data/extra.js',
-  'js/core.js', 'js/player.js', 'js/mock.js', 'js/screens.js',
+  'js/icons.js', 'js/core.js', 'js/player.js', 'js/mock.js', 'js/screens.js',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'reminder.ics',
-  'fonts/plex-arabic-400.woff2', 'fonts/plex-arabic-500.woff2', 'fonts/plex-arabic-600.woff2', 'fonts/plex-arabic-700.woff2',
-  'fonts/plex-latin-400.woff2', 'fonts/plex-latin-500.woff2', 'fonts/plex-latin-600.woff2', 'fonts/plex-latin-700.woff2'];
+  'fonts/readex-arabic.woff2', 'fonts/readex-latin.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

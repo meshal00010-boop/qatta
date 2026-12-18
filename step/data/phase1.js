@@ -18,7 +18,7 @@ STEP.L({
     {h: 'كيف نكتب s؟',
      b: 'أغلب الأفعال: نضيف *s* ← {play → plays}.\nإذا انتهى الفعل بـ *s, sh, ch, x, o* نضيف *es* ← {watch → watches}, {go → goes}, {do → does}.\nإذا انتهى بحرف ساكن + *y* نحذف y ونضيف *ies* ← {study → studies}.\nفعل شاذ واحد مهم: {have → has}.',
      ex: [['He watches TV at night.', 'هو يشاهد التلفاز بالليل.'], ['She goes to school by bus.', 'هي تذهب للمدرسة بالباص.'], ['The baby cries a lot.', 'الطفل يبكي كثيرًا.'], ['My father has a new car.', 'أبي لديه سيارة جديدة.']],
-     simple: 'ثلاث قواعد بس:\n١) العادي: s ← {reads}\n٢) صوته ثقيل في الآخر (ش، تش، س، كس، أو): es ← {washes}, {fixes}\n٣) ساكن + y: ies ← {flies}\nوانتبه: {play} آخرها حرف علة + y فتصير {plays} عادي.',
+     simple: 'ثلاث قواعد بس:\n1) العادي: s ← {reads}\n2) صوته ثقيل في الآخر (ش، تش، س، كس، أو): es ← {washes}, {fixes}\n3) ساكن + y: ies ← {flies}\nوانتبه: {play} آخرها حرف علة + y فتصير {plays} عادي.',
      ch: [{k: 'ps-s', q: 'He ___ his car every Friday.', o: ['washs', 'washes', 'washies', 'wash'], a: 1, e: '{wash} تنتهي بـ sh، فنضيف es: {washes}.', w: ['مع sh لازم es وليس s.', '', 'ies فقط مع ساكن + y.', 'نسيت s مع {He}.']}]}
   ],
   pool: [
@@ -56,7 +56,7 @@ STEP.L({
     {h: 'الأفعال الشاذة',
      b: 'بعض الأفعال لا تأخذ ed، بل تتغير كلها. هذه تُحفظ:\n{go → went} · {eat → ate} · {see → saw} · {buy → bought} · {have → had}\n{come → came} · {take → took} · {make → made} · {write → wrote} · {get → got}',
      ex: [['He went to Makkah last month.', 'ذهب إلى مكة الشهر الماضي.'], ['I bought a new phone.', 'اشتريت جوالًا جديدًا.'], ['We ate dinner at 9.', 'تعشينا الساعة 9.']],
-     simple: 'احفظها مثل الأسماء، كل يوم ٥ أفعال.\nإذا شفت كلمة ماضي ولا تعرف الفعل: لا تضيف ed مباشرة، تذكّر هل هو من الشاذ.\n{goed} ✗ ← {went} ✓',
+     simple: 'احفظها مثل الأسماء، كل يوم 5 أفعال.\nإذا شفت كلمة ماضي ولا تعرف الفعل: لا تضيف ed مباشرة، تذكّر هل هو من الشاذ.\n{goed} ✗ ← {went} ✓',
      ch: [{k: 'past-irr', q: 'I ___ my friend at the mall yesterday.', o: ['seed', 'saw', 'see', 'seen'], a: 1, e: 'ماضي {see} شاذ: {saw}.', w: ['لا نضيف ed لفعل شاذ.', '', 'هذا مضارع.', '{seen} تصريف ثالث يحتاج have.']}]},
     {h: 'النفي في الماضي',
      b: 'في الماضي ننفي بـ *didn\'t* مع جميع الضمائر.\nوبعد {didn\'t} يرجع الفعل *لأصله* (بدون ed وبدون تغيير الشاذ)، لأن didn\'t حملت الماضي.',

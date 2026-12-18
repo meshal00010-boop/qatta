@@ -4,18 +4,8 @@
 const {esc, fmt, fmtInline, shuffle, pick, pct} = C;
 const S = () => C.S();
 const AR = /[\u0600-\u06FF]/;
-const ICON = {
-  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></svg>',
-  stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor" stroke="none"/></svg>',
-  spk: '<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 010 6M18 6.5a7.5 7.5 0 010 11"/></svg>',
-  flag: '<svg viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg>',
-  check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-  grid: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg>',
-  back: '<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>',
-  fwd: '<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
-  text: '<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'
-};
+const ICON = {};
+['x', 'play', 'stop', 'spk', 'flag', 'check', 'grid', 'back', 'fwd', 'text', 'trophy', 'target', 'seal', 'lightning', 'sparkle'].forEach(k => { ICON[k] = PHI(k); });
 C.ICON = ICON;
 
 /* ---------- speech (Web Speech API; works offline on iPhone) ---------- */
@@ -281,10 +271,11 @@ function resultHTML(qs, ans, {title, pass, need, sub} = {}) {
   const r = 34, L = 2 * Math.PI * r;
   const bySk = {};
   qs.forEach((q, i) => { const s = bySk[q.k] = bySk[q.k] || {c: 0, n: 0}; s.n++; if (ans[i].ok) s.c++; });
-  let h = `<div class="res"><div class="ring big ${pass === false ? 'bad' : ''}"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="${r}" class="trk"/><circle cx="40" cy="40" r="${r}" class="val" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - c / n)}"/></svg><div><b>${c}/${n}</b><small>${p}%</small></div></div>
-    <h2>${title || ''}</h2>${sub ? `<p class="muted">${sub}</p>` : ''}</div>`;
-  h += '<div class="group"><div class="g-h">حسب المهارة</div>' + Object.entries(bySk).map(([k, s]) => `<div class="row"><span>${esc((STEP.skills[k] || {}).n || k)}</span><b class="${s.c === s.n ? 'good' : s.c / s.n < .6 ? 'bad' : ''}">${s.c}/${s.n}</b></div>`).join('') + '</div>';
-  h += '<div class="g-h">مراجعة الإجابات</div><div class="review">' + qs.map((q, i) => {
+  let h = `<div class="res ${pass === false ? 'miss' : ''}"><div class="score-big"><b>${c}</b><small>/ ${n}</small></div>
+    <h2>${title || ''}</h2>${sub ? `<p class="muted">${sub}</p>` : ''}
+    <div class="strip">${ans.map((a, i) => `<i class="${a.ok ? 'ok' : 'no'}" title="${i + 1}"></i>`).join('')}</div></div>`;
+  h += '<h3 class="sec-h">حسب المهارة</h3><div class="list">' + Object.entries(bySk).map(([k, s]) => `<div class="row"><span class="r-t">${esc((STEP.skills[k] || {}).n || k)}</span><span class="r-v"><span class="pips">${Array.from({length: s.n}, (x, j) => `<i class="${j < s.c ? 'ok' : 'no'}"></i>`).join('')}</span><b class="num ${s.c === s.n ? 'good-t' : s.c / s.n < .6 ? 'bad-t' : ''}">${s.c}/${s.n}</b></span></div>`).join('') + '</div>';
+  h += '<h3 class="sec-h">مراجعة الإجابات</h3><div class="review">' + qs.map((q, i) => {
     const a = ans[i];
     const qt = q.t === 'order' ? q.q : q.q.replace(/\[\[(.+?)\]\]/g, '<u>$1</u>');
     return `<details class="rv ${a.ok ? 'ok' : 'no'}"><summary><i>${a.ok ? ICON.check : ICON.x}</i><span ${AR.test(q.q) ? '' : 'dir="ltr"'}>${q.t === 'order' ? esc(qt) : fmtInline(qt).replace(/&lt;u&gt;|&lt;\/u&gt;/g, m => m.includes('/') ? '</u>' : '<u>')}</span></summary>${feedbackHTML(q, a.chosen, a.ok)}${q.t === 'listen' ? transcriptHTML(q.p) : ''}</details>`;
@@ -370,9 +361,10 @@ function introCard(L, st) {
   return P.wait(done => {
     const ph = STEP.phases[L.ph - 1];
     const skills = L.skills.map(k => `<li>${esc(STEP.skills[k].n)}</li>`).join('');
-    body.innerHTML = `<div class="intro"><div class="eyebrow">المرحلة ${L.ph} · ${esc(ph.t)}</div><h1>${esc(L.t)}</h1><div class="en-title" dir="ltr">${esc(L.en)}</div>
-      <ul class="skills">${skills}</ul>
-      <div class="plan"><div><b>${L.parts.length}</b><span>شرح</span></div><div><b>تطبيق</b><span>حتى الإتقان</span></div><div><b>${L.quizN || 6}</b><span>اختبار</span></div></div></div>`;
+    const no = C.PHASE_LESSONS(L.ph).indexOf(L) + 1;
+    body.innerHTML = `<div class="intro"><div class="kicker">المرحلة ${L.ph} · ${esc(ph.t)} · الدرس ${no}</div><h1>${esc(L.t)}</h1><div class="en-title" dir="ltr">${esc(L.en)}</div>
+      <h3 class="sec-h">ستتعلم</h3><ol class="skills">${skills}</ol>
+      <div class="route"><span><b class="num">${L.parts.length}</b><small>شرح</small></span><i></i><span><b>${ICON.target}</b><small>تطبيق حتى الإتقان</small></span><i></i><span><b class="num">${L.quizN || 6}</b><small>اختبار · 80%</small></span></div></div>`;
     P.foot(btn('ابدأ الشرح', 'primary', 'a') + btn(st.pendingQuiz ? `حل اختبار الدرس الآن (${L.quizN} أسئلة)` : 'أعرفه، اختبرني مباشرة', 'ghost', 'b'));
     foot.querySelector('#a').onclick = () => done('learn');
     foot.querySelector('#b').onclick = () => done('test');
@@ -458,7 +450,7 @@ async function runQuiz(L, st, {testout}) {
     const got = C.checkAch();
     const phDone = next && next.ph !== L.ph ? STEP.phases[L.ph - 1] : null;
     if (phDone || got.length) {
-      await P.card({title: phDone ? `أنهيت مرحلة ${phDone.t}` : got[0].t, html: got.map(a => `<p>${esc(a.d)}</p>`).join(''), primary: 'متابعة', icon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="5.5"/><path d="M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"/></svg>'});
+      await P.card({title: phDone ? `أنهيت مرحلة ${phDone.t}` : got[0].t, html: got.map(a => `<p>${esc(a.d)}</p>`).join(''), primary: 'متابعة', icon: ICON.trophy});
     }
     if (next) {
       const r = await P.card({title: 'الدرس التالي', html: `<p><b>${esc(next.t)}</b></p><p class="en" dir="ltr">${esc(next.en)}</p>`, primary: 'ابدأ الآن', secondary: 'لاحقًا'});
