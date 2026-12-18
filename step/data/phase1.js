@@ -118,15 +118,15 @@ STEP.L({
 });
 
 STEP.L({
-  id: 'L04', ph: 1, t: 'فعل الكون والمضارع المستمر', en: 'Verb To Be & Present Continuous', sec: 'gr',
+  id: 'L04', ph: 1, t: 'فعل يكون والمضارع المستمر', en: 'Verb To Be & Present Continuous', sec: 'gr',
   skills: ['be', 'pcont', 'ps-vs-pc', 'rd-detail'], gen: ['be', 'pcont'], quizN: 8,
   parts: [
     {h: 'am / is / are',
-     b: 'فعل الكون {to be} معناه «يكون». العربية تحذفه، الإنجليزية لا.\nنقول بالعربي «أنا طالب»، لكن بالإنجليزي لازم: {I am a student.}\n*I* ← am\n*He / She / It* (أو اسم مفرد) ← is\n*You / We / They* (أو جمع) ← are',
+     b: 'فعل {to be} (am / is / are) يقابل «يكون» بالعربي. العربية تحذفه، الإنجليزية لا.\nنقول بالعربي «أنا طالب»، لكن بالإنجليزي لازم: {I am a student.}\n*I* ← am\n*He / She / It* (أو اسم مفرد) ← is\n*You / We / They* (أو جمع) ← are',
      ex: [['I am tired.', 'أنا تعبان.'], ['My sister is a doctor.', 'أختي طبيبة.'], ['The books are on the table.', 'الكتب على الطاولة.']],
      simple: 'كل جملة إنجليزية لازم فيها فعل. لو ما فيه فعل عادي (يأكل، يذهب)، نحط am/is/are.\n{She happy} ✗ ← {She is happy} ✓\nأنا = am، واحد = is، أكثر من واحد أو أنت = are.',
      ch: [{k: 'be', q: 'My friends ___ at the café.', o: ['is', 'am', 'are'], a: 2, e: '{My friends} جمع، فنستخدم {are}.', w: ['is للمفرد.', 'am مع I فقط.', '']},
-          {k: 'be', q: 'Choose the correct sentence.', o: ['He very busy today.', 'He is very busy today.', 'He are very busy today.'], a: 1, e: 'الجملة تحتاج فعلًا، و{He} يأخذ {is}.', w: ['ينقصها فعل الكون. العربية تحذفه، الإنجليزية لا.', '', 'are للجمع و you.']}]},
+          {k: 'be', q: 'Choose the correct sentence.', o: ['He very busy today.', 'He is very busy today.', 'He are very busy today.'], a: 1, e: 'الجملة تحتاج فعلًا، و{He} يأخذ {is}.', w: ['ينقصها فعل يكون. العربية تحذفه، الإنجليزية لا.', '', 'are للجمع و you.']}]},
     {h: 'was / were',
      b: 'في الماضي:\n*I / He / She / It* ← was\n*You / We / They* ← were\nنفيها: {wasn\'t}, {weren\'t}. والسؤال: نقدّمها {Was he...?}',
      ex: [['I was at home yesterday.', 'كنت في البيت أمس.'], ['They were very happy.', 'كانوا سعداء جدًا.'], ['Was the test difficult?', 'هل كان الاختبار صعبًا؟']],
@@ -152,7 +152,7 @@ STEP.L({
     {k: 'be', q: 'I ___ from Saudi Arabia.', o: ['is', 'am', 'are'], a: 1, e: '{I} تأخذ دائمًا {am}.', w: ['is للمفرد الغائب.', '', 'are للجمع و you.']},
     {k: 'be', q: 'Ali and Faisal ___ cousins.', o: ['is', 'are', 'am'], a: 1, e: 'اثنان = جمع ← {are}.', w: ['الفاعل شخصان.', '', 'am لـ I فقط.']},
     {k: 'be', q: 'We ___ in Dubai last summer.', o: ['was', 'were', 'are'], a: 1, e: '{last summer} ماضٍ و{We} جمع ← {were}.', w: ['was للمفرد.', '', 'هذا مضارع.']},
-    {k: 'be', q: '___ your phone expensive?', o: ['Was', 'Were', 'Did'], a: 0, e: 'السؤال عن صفة (غالي) ← فعل الكون. {your phone} مفرد ← {Was}.', w: ['', 'were للجمع.', '{Did} مع فعل عادي، و expensive صفة.']},
+    {k: 'be', q: '___ your phone expensive?', o: ['Was', 'Were', 'Did'], a: 0, e: 'السؤال عن صفة (غالي) ← فعل يكون. {your phone} مفرد ← {Was}.', w: ['', 'were للجمع.', '{Did} مع فعل عادي، و expensive صفة.']},
     {k: 'pcont', q: 'Be quiet! The baby ___.', o: ['sleeps', 'is sleeping', 'sleeping', 'are sleeping'], a: 1, e: '{Be quiet!} تعني أنه نائم الآن ← {is sleeping}.', w: ['عادة لا الآن.', '', 'ينقصها is.', 'are للجمع.']},
     {k: 'pcont', q: 'They ___ TV at the moment.', o: ['watch', 'are watching', 'is watching'], a: 1, e: '{at the moment} الآن، و{They} ← {are watching}.', w: ['هذا للعادة.', '', 'is للمفرد.']},
     {k: 'pcont', q: 'Choose the correct sentence.', o: ['She is write an email.', 'She writing an email.', 'She is writing an email.'], a: 2, e: 'المستمر = is + ing. و{write} تنتهي بـ e فنحذفها: {writing}.', w: ['نسيت ing.', 'نسيت is.', '']},
@@ -302,7 +302,7 @@ STEP.L({
      simple: 'قالب ثابت: WH + do/does/did/is/are + فاعل + فعل.',
      ch: [{k: 'order', q: 'Choose the correct question.', o: ['Where she lives?', 'Where does she live?', 'Where does she lives?'], a: 1, e: 'WH + does + فاعل + فعل بأصله.', w: ['ينقصها does.', '', 'بعد does الفعل بدون s.']}]},
     {h: 'ترتيب الصفة والظرف',
-     b: 'الصفة *قبل* الاسم في الإنجليزية: {a red car} (عكس العربي: سيارة حمراء).\nالظروف مثل {always}, {usually}, {never} تأتي *قبل* الفعل العادي و*بعد* فعل الكون:\n{She always drinks tea.} · {He is never late.}',
+     b: 'الصفة *قبل* الاسم في الإنجليزية: {a red car} (عكس العربي: سيارة حمراء).\nالظروف مثل {always}, {usually}, {never} تأتي *قبل* الفعل العادي و*بعد* فعل يكون:\n{She always drinks tea.} · {He is never late.}',
      ex: [['It is a beautiful city.', 'إنها مدينة جميلة.'], ['I usually wake up early.', 'عادةً أستيقظ مبكرًا.']],
      simple: 'الصفة تسبق الاسم دائمًا: {a big house}.\nalways وأخواتها: قبل الفعل، لكن بعد is/are.',
      ch: [{k: 'order', q: 'Choose the correct sentence.', o: ['He drinks always coffee.', 'He always drinks coffee.', 'Always he drinks coffee.'], a: 1, e: '{always} قبل الفعل العادي.', w: ['لا تفصل الظرف بين الفعل ومفعوله.', '', 'ليس هذا موقعه الطبيعي.']}]}
@@ -316,7 +316,7 @@ STEP.L({
     {k: 'wh', q: '___ car is this? — It\'s my uncle\'s.', o: ['Who', 'Whose', 'Which'], a: 1, e: 'السؤال عن الملكية ← {Whose}.', w: ['Who لا يدل على الملكية.', '', 'Which للاختيار من مجموعة.']},
     {k: 'order', q: 'Choose the correct question.', o: ['What you did yesterday?', 'What did you do yesterday?', 'What did you did yesterday?'], a: 1, e: 'WH + did + فاعل + فعل بأصله.', w: ['ينقصها did والترتيب خطأ.', '', 'بعد did الفعل بأصله.']},
     {k: 'order', q: 'Choose the correct sentence.', o: ['She has a car black.', 'She has a black car.', 'She has black a car.'], a: 1, e: 'الصفة قبل الاسم: {a black car}.', w: ['هذا ترتيب عربي.', '', 'الأداة a قبل الصفة.']},
-    {k: 'order', q: 'Choose the correct sentence.', o: ['They are usually busy.', 'They usually are busy.', 'Usually are they busy.'], a: 0, e: 'الظرف يأتي بعد فعل الكون {are}.', w: ['', 'مع is/are يأتي الظرف بعدها.', 'ترتيب سؤال وليس جملة خبرية.']},
+    {k: 'order', q: 'Choose the correct sentence.', o: ['They are usually busy.', 'They usually are busy.', 'Usually are they busy.'], a: 0, e: 'الظرف يأتي بعد فعل يكون {are}.', w: ['', 'مع is/are يأتي الظرف بعدها.', 'ترتيب سؤال وليس جملة خبرية.']},
     {t: 'order', k: 'order', q: 'رتّب السؤال: لماذا تدرس الإنجليزية؟', words: ['Why', 'do', 'you', 'study', 'English?'], e: 'WH + do + فاعل + فعل.'},
     {t: 'order', k: 'order', q: 'رتّب الجملة: هي دائمًا تصل مبكرًا.', words: ['She', 'always', 'arrives', 'early'], e: 'الظرف always قبل الفعل العادي.'}
   ],
