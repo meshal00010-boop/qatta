@@ -87,7 +87,7 @@ function openRun(already) {
       return h + `<button class="gc ${run.ans[i] != null ? 'a' : ''} ${run.flags[i] ? 'f' : ''} ${i === run.i ? 'cur' : ''}" data-i="${i}">${i + 1}</button>`;
     }).join('');
     const un = total - Object.keys(run.ans).length;
-    g.innerHTML = `<div class="sheet-in"><div class="sheet-h"><b>الأسئلة</b><button class="icon-btn" id="gX">${ICON.x}</button></div><div class="gcells">${cells}</div><div class="legend"><span><i class="a"></i>مُجاب</span><span><i class="f"></i>معلّم</span><span><i></i>لم يُجب</span></div>${un ? `<p class="muted">${un} بدون إجابة</p>` : ''}<button class="btn primary" id="sub">تسليم المحاكاة</button></div>`;
+    g.innerHTML = `<div class="sheet-in"><div class="sh-grab"><i></i></div><div class="sheet-h"><b>ورقة الإجابة</b><button class="icon-btn" id="gX">${ICON.x}</button></div><div class="gcells">${cells}</div><div class="legend"><span><i class="a"></i>مُجاب</span><span><i class="f"></i>معلّم</span><span><i></i>لم يُجب</span></div>${un ? `<p class="muted">${un} بدون إجابة</p>` : ''}<button class="btn primary" id="sub">تسليم المحاكاة</button></div>`;
     g.classList.add('on');
     g.querySelector('#gX').onclick = () => grid(false);
     g.onclick = e => { if (e.target === g) grid(false); };

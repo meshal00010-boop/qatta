@@ -150,7 +150,7 @@ const GEN = C.GEN = {
     const P = [['I', 'me', 'my', 'mine'], ['he', 'him', 'his', 'his'], ['she', 'her', 'her', 'hers'], ['we', 'us', 'our', 'ours'], ['they', 'them', 'their', 'theirs']];
     const p = C.pick(P), type = C.pick(['obj', 'subj', 'poss']);
     if (type === 'obj') return mk('pron-subj', `Please call ___ tonight.`, [p[0], p[1], p[2]], p[1], `بعد الفعل {call} نحتاج ضمير مفعول ← {${p[1]}}.`, {[p[0]]: 'ضمير فاعل يأتي قبل الفعل.', [p[2]]: 'صفة ملكية تحتاج اسمًا بعدها.'}, 'pron');
-    if (type === 'subj') return mk('pron-subj', `___ live in Riyadh.`.replace('live', ['he', 'she'].includes(p[0]) ? 'lives' : 'live'), [p[0][0].toUpperCase() + p[0].slice(1), p[1][0].toUpperCase() + p[1].slice(1)], p[0][0].toUpperCase() + p[0].slice(1), 'في بداية الجملة قبل الفعل ← ضمير فاعل.', {}, 'pron');
+    if (type === 'subj') return mk('pron-subj', `___ live in Riyadh.`.replace('live', ['he', 'she'].includes(p[0]) ? 'lives' : 'live'), [p[0][0].toUpperCase() + p[0].slice(1), p[1][0].toUpperCase() + p[1].slice(1)], p[0][0].toUpperCase() + p[0].slice(1), 'في بداية الجملة قبل الفعل ← ضمير فاعل.', {[p[1][0].toUpperCase() + p[1].slice(1)]: 'ضمير مفعول يأتي بعد الفعل لا قبله.'}, 'pron');
     return mk('pron-poss', `This car is ___.`, [p[2], p[3], p[1]].filter((x, i, a) => a.indexOf(x) === i), p[3], `لا يوجد اسم بعد الفراغ ← ضمير ملكية {${p[3]}}.`, {[p[2]]: 'صفة الملكية تحتاج اسمًا بعدها.', [p[1]]: 'ضمير مفعول لا يدل على ملكية.'}, 'pron');
   },
   prept() {

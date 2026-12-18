@@ -45,10 +45,11 @@ C.say = t => tts.play([['F', t]]);
 
 /* ---------- overlay player ---------- */
 const P = C.P = {};
-let ov, body, foot, bar, lbl, closer = null;
+let ov, body, foot, bar, lbl, closer = null, combo = 0;
 P.open = function (opts = {}) {
   ov = document.getElementById('ov');
-  ov.innerHTML = `<div class="ov-top"><button class="icon-btn" id="ovX" aria-label="إغلاق">${ICON.x}</button><div class="ov-prog"><i></i></div><span class="ov-lbl"></span></div><div class="ov-body" id="ovB"></div><div class="ov-foot" id="ovF"></div>`;
+  ov.innerHTML = `<div class="ov-top"><button class="icon-btn" id="ovX" aria-label="إغلاق">${ICON.x}</button><div class="ov-prog"><i></i><span class="ov-marks"></span></div><span class="ov-combo" aria-live="polite"></span><span class="ov-lbl"></span></div><div class="ov-body" id="ovB"></div><div class="ov-foot" id="ovF"></div>`;
+  combo = 0;
   body = ov.querySelector('#ovB'); foot = ov.querySelector('#ovF'); bar = ov.querySelector('.ov-prog i'); lbl = ov.querySelector('.ov-lbl');
   ov.classList.add('on'); document.body.classList.add('ov-open');
   ov.querySelector('#ovX').onclick = () => (opts.confirmClose ? C.confirm(opts.confirmClose, 'خروج').then(y => y && P.close()) : P.close());
@@ -64,7 +65,20 @@ P.close = function () {
   c && c(); C.render();
 };
 P.isOpen = () => ov && ov.classList.contains('on');
-P.progress = (f, label) => { if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; if (lbl && label != null) lbl.textContent = label; };
+/* checkpoint flags on the progress track (after Oppia's lesson checkpoints, Apache-2.0) */
+P.marks = function (fr) {
+  const m = ov && ov.querySelector('.ov-marks'); if (!m) return;
+  m.innerHTML = fr.map(x => `<b style="inset-inline-start:${(x * 100).toFixed(1)}%"></b>`).join('');
+};
+const passMarks = () => { if (!ov) return; const w = parseFloat(bar.style.width) || 0; ov.querySelectorAll('.ov-marks b').forEach(b => b.classList.toggle('on', parseFloat(b.style.insetInlineStart) <= w + .1)); };
+/* answer streak shown from 3 in a row (idea after WordPecker's combo, MIT) */
+function bumpCombo(ok) {
+  combo = ok ? combo + 1 : 0;
+  const el = ov && ov.querySelector('.ov-combo'); if (!el) return;
+  el.innerHTML = combo >= 3 ? `${ICON.lightning}<b class="num">${combo}</b>` : '';
+  el.classList.remove('pop'); if (combo >= 3) { void el.offsetWidth; el.classList.add('pop'); }
+}
+P.progress = (f, label) => { if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, f)) * 100) + '%'; if (lbl && label != null) lbl.textContent = label; passMarks(); };
 P.wait = function (render) {
   return new Promise((res, rej) => {
     P.rejecter = rej;
@@ -73,14 +87,14 @@ P.wait = function (render) {
   });
 };
 const btn = (t, cls = '', id = '') => `<button class="btn ${cls}" ${id ? `id="${id}"` : ''}>${t}</button>`;
-P.foot = function (html) { foot.innerHTML = html; return foot; };
+P.foot = function (html) { foot.className = 'ov-foot'; foot.innerHTML = html; return foot; };
 
 /* explanation card */
-P.explain = function (part, {simple = false, title} = {}) {
+P.explain = function (part, {simple = false, title, no} = {}) {
   return P.wait(done => {
     const ex = (part.ex || []).map(([en, ar]) => `<div class="ex"><button class="say" data-say="${esc(en)}" aria-label="استمع">${ICON.spk}</button><div><div class="ex-en" dir="ltr">${esc(en)}</div><div class="ex-ar">${esc(ar)}</div></div></div>`).join('');
     body.innerHTML = `<article class="lesson">
-      ${simple ? '<div class="tag soft">بطريقة أبسط</div>' : ''}
+      ${simple ? '<div class="tag soft">بطريقة أبسط</div>' : no ? `<div class="part-no num">${no}</div>` : ''}
       <h2>${esc(title || part.h)}</h2>
       <div class="prose">${fmt(simple ? part.simple : part.b)}</div>
       ${!simple && ex ? `<div class="exs">${ex}</div>` : ''}
@@ -149,7 +163,7 @@ function feedbackHTML(q, chosen, ok) {
 C.feedbackHTML = feedbackHTML;
 
 /* renders one question into el. mode: learn (instant feedback) or test (selection only) */
-C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {}, header} = {}) {
+C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {}, header, inlineFb = true} = {}) {
   C._cur = q;
   const isOrder = q.t === 'order', isErr = q.t === 'err', isListen = q.t === 'listen';
   const qAr = AR.test(q.q);
@@ -177,8 +191,10 @@ C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {
   const finish = (chosen, ok) => {
     if (mode === 'learn') {
       el.classList.add('done');
-      fb.innerHTML = feedbackHTML(q, chosen, ok) + (isListen ? transcriptHTML(q.p) : '');
-      setTimeout(() => fb.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 60);
+      if (inlineFb) {
+        fb.innerHTML = feedbackHTML(q, chosen, ok) + (isListen ? transcriptHTML(q.p) : '');
+        setTimeout(() => fb.scrollIntoView({behavior: 'smooth', block: 'nearest'}), 60);
+      }
     }
     onPick && onPick(chosen, ok);
   };
@@ -207,6 +223,8 @@ C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {
       const ok = i === q.a;
       items.forEach(x => x.disabled = true);
       b.classList.add(ok ? 'right' : 'wrong'); if (!ok) items[q.a].classList.add('right');
+      const mark = (x, ic) => { const l = x.querySelector('.opt-l, small'); if (l) l.innerHTML = ic; };
+      mark(items[q.a], ICON.check); if (!ok) mark(b, ICON.x);
       finish(i, ok);
     } else { items.forEach(x => x.classList.remove('sel')); b.classList.add('sel'); onPick && onPick(i); }
   });
@@ -220,11 +238,17 @@ P.ask = function (q, {src = 'lesson', header, record = true, nextLabel = 'الت
     body.innerHTML = ''; body.appendChild(wrap);
     P.foot('');
     let res = null;
-    const showNext = () => { P.foot(btn(nextLabel, 'primary', 'nx')).querySelector('#nx').onclick = () => done(res); };
-    C.renderQ(wrap, q, {mode: 'learn', header, onPick: (chosen, ok) => {
+    /* feedback rises from the bottom as a sheet (vaul easing, MIT); the question stays in view */
+    const showNext = (chosen, ok) => {
+      P.foot(`<div class="fbs-in">${feedbackHTML(q, chosen, ok)}${q.t === 'listen' ? transcriptHTML(q.p) : ''}</div>${btn(nextLabel, 'primary', 'nx')}`);
+      foot.classList.add('fbs', ok ? 'ok' : 'no');
+      foot.querySelector('#nx').onclick = () => done(res);
+    };
+    C.renderQ(wrap, q, {mode: 'learn', header, inlineFb: false, onPick: (chosen, ok) => {
       res = {ok, chosen, q};
       if (record) C.record(q, ok, chosen, src);
-      showNext();
+      bumpCombo(ok);
+      showNext(chosen, ok);
     }});
     if (q.t === 'order') {
       P.foot(btn('تحقق', 'primary', 'ck'));
@@ -271,9 +295,9 @@ function resultHTML(qs, ans, {title, pass, need, sub} = {}) {
   const r = 34, L = 2 * Math.PI * r;
   const bySk = {};
   qs.forEach((q, i) => { const s = bySk[q.k] = bySk[q.k] || {c: 0, n: 0}; s.n++; if (ans[i].ok) s.c++; });
-  let h = `<div class="res ${pass === false ? 'miss' : ''}"><div class="score-big"><b>${c}</b><small>/ ${n}</small></div>
+  let h = `<div class="res ${pass === false ? 'miss' : ''}"><div class="score-big">${C.ringHTML ? C.ringHTML(c / n, 132, 11) : ''}<div><b class="fig">${c}</b><small>/ ${n}</small></div></div>
     <h2>${title || ''}</h2>${sub ? `<p class="muted">${sub}</p>` : ''}
-    <div class="strip">${ans.map((a, i) => `<i class="${a.ok ? 'ok' : 'no'}" title="${i + 1}"></i>`).join('')}</div></div>`;
+    <div class="strip bubbles">${ans.map((a, i) => `<i class="${a.ok ? 'ok' : 'no'}"><span class="num">${i + 1}</span></i>`).join('')}</div></div>`;
   h += '<h3 class="sec-h">حسب المهارة</h3><div class="list">' + Object.entries(bySk).map(([k, s]) => `<div class="row"><span class="r-t">${esc((STEP.skills[k] || {}).n || k)}</span><span class="r-v"><span class="pips">${Array.from({length: s.n}, (x, j) => `<i class="${j < s.c ? 'ok' : 'no'}"></i>`).join('')}</span><b class="num ${s.c === s.n ? 'good-t' : s.c / s.n < .6 ? 'bad-t' : ''}">${s.c}/${s.n}</b></span></div>`).join('') + '</div>';
   h += '<h3 class="sec-h">مراجعة الإجابات</h3><div class="review">' + qs.map((q, i) => {
     const a = ans[i];
@@ -331,6 +355,7 @@ C.openLesson = async function (id, {fromSession} = {}) {
 
 async function lessonStages(L, st) {
   const total = () => ({intro: 0, learn: .1 + .45 * (st.part || 0) / L.parts.length, practice: .6, quiz: .85, remedy: .7}[st.stage] || 0);
+  P.marks(L.parts.map((x, i) => .1 + .45 * (i + 1) / L.parts.length).concat([.85]));
   while (st.stage !== 'done') {
     P.progress(total(), STAGE_LABEL[st.stage]);
     if (st.stage === 'intro') {
@@ -376,7 +401,7 @@ async function learnParts(L, st) {
   for (let pi = st.part || 0; pi < L.parts.length; pi++) {
     const part = L.parts[pi];
     P.progress(.1 + .45 * pi / L.parts.length, `الشرح · ${pi + 1}/${L.parts.length}`);
-    await P.explain(part);
+    await P.explain(part, {no: `${pi + 1}/${L.parts.length}`});
     const used = new Set();
     for (const [i, q0] of (part.ch || []).entries()) {
       let q = C.Q[`${L.id}-c${pi}-${i}`] || q0;
@@ -396,6 +421,8 @@ async function learnParts(L, st) {
       }
     }
     st.part = pi + 1; C.save();
+    P.progress(.1 + .45 * (pi + 1) / L.parts.length);
+    C.toast(pi + 1 < L.parts.length ? `نقطة حفظ · ${pi + 1}/${L.parts.length}` : 'خلصت الشرح', ICON.flag);
   }
 }
 
@@ -617,6 +644,7 @@ C.runCards = async function () {
           fc.classList.add('flipped'); C.say(x.w);
           P.foot(btn('عرفتها', 'primary', 'y') + btn('ما عرفتها', 'ghost', 'n'));
           foot.querySelector('#y').onclick = () => done(true); foot.querySelector('#n').onclick = () => done(false);
+          swipe(body.querySelector('.card3d'), done);
         };
         fc.onclick = () => !fc.classList.contains('flipped') && flip();
         foot.querySelector('#flip').onclick = flip;
@@ -627,6 +655,25 @@ C.runCards = async function () {
     C.checkAch(); P.close();
   } catch (e) { if (e !== 'closed') console.error(e); }
 };
+
+/* swipe a flipped card: right = knew it, left = didn't (after MDCSwipeToChoose, MIT) */
+function swipe(card, done) {
+  if (!card) return;
+  card.insertAdjacentHTML('beforeend', '<span class="stamp yes">عرفتها</span><span class="stamp no">ما عرفتها</span>');
+  const yes = card.querySelector('.stamp.yes'), no = card.querySelector('.stamp.no');
+  let x0 = null, dx = 0;
+  card.onpointerdown = e => { x0 = e.clientX; dx = 0; card.style.transition = 'none'; card.setPointerCapture(e.pointerId); };
+  card.onpointermove = e => {
+    if (x0 == null) return; dx = e.clientX - x0;
+    card.style.transform = `translateX(${dx}px) rotate(${dx / 22}deg)`;
+    yes.style.opacity = Math.max(0, Math.min(1, dx / 90)); no.style.opacity = Math.max(0, Math.min(1, -dx / 90));
+  };
+  card.onpointerup = card.onpointercancel = () => {
+    if (x0 == null) return; x0 = null; card.style.transition = '';
+    if (Math.abs(dx) > 90) { card.style.transform = `translateX(${dx > 0 ? 130 : -130}%) rotate(${dx > 0 ? 18 : -18}deg)`; card.style.opacity = '0'; setTimeout(() => done(dx > 0), 220); }
+    else { card.style.transform = ''; yes.style.opacity = no.style.opacity = 0; }
+  };
+}
 
 /* ---------- placement ---------- */
 C.runPlacement = async function () {

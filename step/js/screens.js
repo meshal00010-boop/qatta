@@ -15,26 +15,55 @@ const TABS = [['home', 'اليوم'], ['path', 'المنهج'], ['train', 'ال�
 let tab = 'home', sub = null;
 
 /* ---------- small UI pieces ---------- */
-C.toast = function (t) {
-  let el = document.getElementById('toast');
-  el.textContent = t; el.classList.add('on');
+/* toast: a pill from the top that can be flicked away (pattern after sonner, MIT) */
+C.toast = function (t, icon) {
+  const el = document.getElementById('toast');
+  el.innerHTML = `${icon || ''}<span>${esc(t)}</span>`;
+  el.style.transform = ''; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2600);
 };
+(function toastSwipe() {
+  const el = document.getElementById('toast'); let y0 = null;
+  el.addEventListener('pointerdown', e => { y0 = e.clientY; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (y0 == null) return; const dy = Math.min(0, e.clientY - y0); el.style.transform = `translate(-50%, ${dy}px)`; });
+  const up = e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; el.style.transform = ''; if (dy < -45) el.classList.remove('on'); };
+  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+})();
+
+/* bottom sheet with a drag handle: easing, close threshold and velocity follow vaul (MIT) */
+const dlg = () => document.getElementById('dlg');
+let sheetDone = null;
+function closeSheet(v) { const d = dlg(); d.classList.remove('on'); const f = sheetDone; sheetDone = null; f && f(v); }
+function openSheet(html, {cls = '', onDone} = {}) {
+  const d = dlg();
+  if (sheetDone) { const f = sheetDone; sheetDone = null; f(false); }
+  d.innerHTML = `<div class="sh ${cls}"><div class="sh-grab" aria-hidden="true"><i></i></div><div class="sh-body">${html}</div></div>`;
+  void d.offsetWidth; d.classList.add('on');
+  sheetDone = onDone || null;
+  d.onclick = e => { if (e.target === d) closeSheet(false); };
+  const sh = d.querySelector('.sh'), grab = d.querySelector('.sh-grab');
+  let y0 = null, t0 = 0, dy = 0;
+  grab.onpointerdown = e => { y0 = e.clientY; t0 = Date.now(); dy = 0; sh.style.transition = 'none'; grab.setPointerCapture(e.pointerId); };
+  grab.onpointermove = e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sh.style.transform = `translateY(${dy}px)`; };
+  grab.onpointerup = grab.onpointercancel = () => {
+    if (y0 == null) return; y0 = null; sh.style.transition = ''; sh.style.transform = '';
+    const v = dy / Math.max(1, Date.now() - t0);
+    if (dy > sh.offsetHeight * 0.25 || v > 0.4) closeSheet(false);
+  };
+  return d;
+}
+C.closeSheet = closeSheet;
 C.confirm = function (text, yes = 'نعم', no = 'إلغاء', danger = false) {
   return new Promise(res => {
-    const d = document.getElementById('dlg');
-    d.innerHTML = `<div class="dlg-in"><p>${esc(text)}</p><div class="dlg-b"><button class="btn ghost" data-v="0">${esc(no)}</button><button class="btn ${danger ? 'danger' : 'primary'}" data-v="1">${esc(yes)}</button></div></div>`;
-    d.classList.add('on');
-    d.querySelectorAll('button').forEach(b => b.onclick = () => { d.classList.remove('on'); res(b.dataset.v === '1'); });
+    const d = openSheet(`<p class="sh-q">${esc(text)}</p><div class="dlg-b"><button class="btn ${danger ? 'danger' : 'primary'}" data-v="1">${esc(yes)}</button><button class="btn ghost" data-v="0">${esc(no)}</button></div>`, {cls: 'ask', onDone: res});
+    d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => closeSheet(b.dataset.v === '1'));
   });
 };
 C.sheet = function (html, onMount) {
-  const d = document.getElementById('dlg');
-  d.innerHTML = `<div class="dlg-in sheetlike"><button class="icon-btn dlg-x">${ICON.x}</button>${html}</div>`;
-  d.classList.add('on');
-  d.querySelector('.dlg-x').onclick = () => d.classList.remove('on');
+  const d = openSheet(`<button class="icon-btn dlg-x" aria-label="إغلاق">${ICON.x}</button>${html}`, {cls: 'sheetlike'});
+  d.querySelector('.dlg-x').onclick = () => closeSheet(false);
   onMount && onMount(d);
-  return () => d.classList.remove('on');
+  return () => closeSheet(false);
 };
 const row = (icon, title, value = '', attrs = '', chev = true) => `<button class="row tap" ${attrs}>${icon ? `<span class="r-ic">${icon}</span>` : ''}<span class="r-t">${title}</span><span class="r-v">${value}</span>${chev ? `<span class="r-ch">${TI.chev}</span>` : ''}</button>`;
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'صباح الخير' : 'مساء الخير'; };
@@ -57,6 +86,23 @@ const spark = vals => {
   const last = pts.split(' ').pop().split(',');
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}"/><circle cx="${last[0]}" cy="${last[1]}" r="2.4"/></svg>`;
 };
+/* progress ring; idea after MKRingProgressView (MIT) and the Activity rings */
+const ring = (f, size = 104, w = 10) => {
+  const r = (size - w) / 2, L = 2 * Math.PI * r, x = Math.max(0, Math.min(1, f));
+  return `<svg class="ring" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" aria-hidden="true"><circle class="rg-t" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}"/><circle class="rg-f" cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${w}" stroke-dasharray="${L.toFixed(1)}" stroke-dashoffset="${(L * (1 - x)).toFixed(1)}" transform="rotate(-90 ${size / 2} ${size / 2})" style="--L:${L.toFixed(1)}"/></svg>`;
+};
+C.ringHTML = ring;
+/* three-step strength meter (after Mural's fragile / growing / steady bars, MIT) */
+const strength = acc => { const n = acc == null ? 0 : acc >= 85 ? 3 : acc >= 60 ? 2 : 1; return `<span class="str s${n}" aria-label="${n}/3"><i></i><i></i><i></i></span>`; };
+C.strengthHTML = strength;
+const heatLevel = m => (m >= 30 ? 4 : m >= 20 ? 3 : m >= 10 ? 2 : m > 0 ? 1 : 0);
+/* segmented control with a sliding thumb (Framework7 "strong" segmented, MIT) */
+const segPrev = {};
+const segHTML = (key, opts, cur, act) => {
+  const i = Math.max(0, opts.findIndex(([v]) => String(v) === String(cur)));
+  const from = segPrev[key] != null ? segPrev[key] : i; segPrev[key] = i;
+  return `<div class="seg" style="--n:${opts.length};--i:${from}" data-to="${i}"><i class="seg-hl"></i>${opts.map(([v, t], j) => `<button class="${j === i ? 'on' : ''}" data-act="${act}" data-arg="${act === 'set' ? key + ':' : ''}${v}">${t}</button>`).join('')}</div>`;
+};
 const weekDots = () => {
   const out = [];
   for (let i = 6; i >= 0; i--) { const dd = new Date(Date.now() - i * 864e5), d = C.today(dd); out.push(`<i class="${C.studied(d) ? 'on' : ''} ${i === 0 ? 'now' : ''}" title="${d}"></i>`); }
@@ -71,18 +117,27 @@ C.render = function () {
   const tabs = document.getElementById('tabs');
   if (!s.onboarded) { tabs.hidden = true; return onboarding(); }
   tabs.hidden = !!sub;
-  tabs.innerHTML = TABS.map(([id, t]) => `<button class="tab ${id === tab ? 'on' : ''}" data-t="${id}" aria-label="${t}">${id === tab ? TI[id + '_f'] : TI[id]}<span>${t}</span>${id === 'mist' && openMistakes() ? '<i class="dot"></i>' : ''}</button>`).join('');
+  const ti = TABS.findIndex(x => x[0] === tab), tf = segPrev._tab != null ? segPrev._tab : ti; segPrev._tab = ti;
+  tabs.innerHTML = `<i class="tab-hl" style="--i:${tf}" data-to="${ti}"></i>` + TABS.map(([id, t]) => `<button class="tab ${id === tab ? 'on' : ''}" data-t="${id}" aria-label="${t}">${id === tab ? TI[id + '_f'] : TI[id]}<span>${t}</span>${id === 'mist' && openMistakes() ? '<i class="dot"></i>' : ''}</button>`).join('');
   tabs.querySelectorAll('.tab').forEach(b => b.onclick = () => { if (tab === b.dataset.t && !sub) { scr().scrollTo({top: 0, behavior: 'smooth'}); return; } tab = b.dataset.t; sub = null; C.render(); scr().scrollTop = 0; });
   const v = sub ? SUB[sub] : VIEW[tab];
   scr().innerHTML = `<div class="page ${sub ? 'subpage' : 'v-' + tab}">${v()}</div>`;
   bind();
+  navScroll();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll('[data-to]').forEach(el => el.style.setProperty('--i', el.dataset.to))));
 };
+/* large title that hands over to a compact bar on scroll (Framework7 navbar-large, MIT) */
+function navScroll() {
+  const el = scr(), pg = el.firstElementChild; if (!pg) return;
+  const f = () => pg.style.setProperty('--cp', Math.min(1, Math.max(0, (el.scrollTop - 8) / 40)).toFixed(3));
+  el.onscroll = f; f();
+}
 C.go = (t, s2 = null) => { tab = t; sub = s2; C.render(); scr().scrollTop = 0; };
 const openMistakes = () => S().mistakes.filter(m => !m.fixed).length;
 function bind() {
   scr().querySelectorAll('[data-act]').forEach(el => el.onclick = e => { e.preventDefault(); ACT[el.dataset.act](el.dataset.arg, el); });
 }
-const head = (title, sub2 = '', btn = '') => `<header class="top"><div>${sub2 ? `<div class="kicker">${sub2}</div>` : ''}<h1>${title}</h1></div>${btn}</header>`;
+const head = (title, sub2 = '', btn = '') => `<div class="nav"><span class="nav-t">${title}</span><span class="nav-b">${btn}</span></div><header class="top">${sub2 ? `<div class="kicker">${sub2}</div>` : ''}<h1>${title}</h1></header>`;
 
 /* ---------- today ---------- */
 function todayBlocks() {
@@ -110,30 +165,36 @@ VIEW.home = function () {
   const due = C.dueReviews().length, words = C.dueWords(5).length;
   const late = new Date().getHours() >= 19 && mins < 10;
   const stageT = {intro: st.pendingQuiz ? 'اختبار الدرس بانتظارك' : 'لم يبدأ', learn: 'في الشرح', practice: 'في التطبيق', quiz: 'الاختبار القصير', remedy: 'تقوية قبل الإعادة'}[st.stage] || '';
+  const lno = C.PHASE_LESSONS(L.ph).indexOf(L) + 1 || L.idx + 1;
+  const stageBub = ['intro', 'learn', 'practice', 'quiz'].map((k, i) => { const order = {intro: 0, learn: 1, practice: 2, quiz: 3, remedy: 2, done: 4}[st.stage] || 0; return `<i class="${i < order ? 'on' : i === order ? 'cur' : ''}"></i>`; }).join('');
   return `
   ${head(`${greet()}${s.name ? '، ' + esc(s.name) : ''}`, arDate(), `<button class="icon-btn" data-act="settings" aria-label="الإعدادات">${TI.gear}</button>`)}
   ${!s.placement ? `<button class="banner tap" data-act="placement"><span><small>قبل الدرس الرابع</small><b>تقييم قصير لمستواك</b></span><em>13 سؤال · 5 د</em>${TI.chev}</button>` : ''}
   ${late && !doneAll ? `<div class="banner hl">${TI.bell}<span><b>حان وقت درس اليوم</b><small>30 دقيقة لمستقبلك</small></span></div>` : ''}
-  <section class="today">
-    <div class="t-row">
-      <div class="t-min"><b>${mins}</b><span>/ 30 دقيقة</span></div>
-      <div class="t-st ${doneAll ? 'done' : ''}">${doneAll ? `${ICON.check}<span>أنجزت جلسة اليوم</span>` : started ? 'كمّل من حيث وقفت' : 'جلسة اليوم'}</div>
+  <section class="today ${doneAll ? 'is-done' : ''}">
+    <div class="td-top">
+      <div class="td-ring">${ring(mins / 30)}<div class="td-c"><b class="fig">${mins}</b><small>من 30 د</small></div></div>
+      <div class="td-s">
+        <span class="t-st ${doneAll ? 'done' : ''}">${doneAll ? `${ICON.check}<span>أنجزت جلسة اليوم</span>` : started ? 'كمّل من حيث وقفت' : 'جلسة اليوم'}</span>
+        <b class="td-l">${esc(L.t)}</b>
+        <span class="td-en" dir="ltr">${esc(L.en)}</span>
+      </div>
     </div>
-    <div class="segbar">${blocks.map((b, i) => `<i class="${b.done ? 'done' : i === curI ? 'cur' : ''}" style="flex:${b.m}"></i>`).join('')}</div>
-    <ol class="plan4">${blocks.map((b, i) => `<li class="${b.done ? 'done' : i === curI ? 'cur' : ''}"><span class="p-n">${b.done ? ICON.check : i + 1}</span><span class="p-t"><b>${b.t}</b><small>${esc(b.note)}</small></span><em>${b.m} د</em></li>`).join('')}</ol>
+    <ol class="plan4">${blocks.map((b, i) => `<li class="${b.done ? 'done' : i === curI ? 'cur' : ''}"><span class="p-n">${b.done ? ICON.check : i + 1}</span><b>${b.t}</b><small class="num">${b.m} د</small></li>`).join('')}</ol>
     <button class="btn primary wide" data-act="session">${doneAll ? 'جلسة إضافية' : started ? 'كمّل' : 'ابدأ جلسة اليوم'}</button>
   </section>
   <section class="metrics">
-    <div class="m"><small>السلسلة</small><b>${streak}<sub>${streak === 1 ? 'يوم' : 'أيام'}</sub></b>${weekDots()}</div>
-    <button class="m tap" data-act="tab" data-arg="prog"><small>التقدير</small><b>${est.ready ? est.score : '—'}<sub>/100</sub></b>${ruler(est.score, {ready: est.ready, compact: true})}</button>
-    <div class="m"><small>الدقة</small><b>${s.totals.q ? pct(s.totals.c, s.totals.q) : '—'}<sub>${s.totals.q ? '%' : ''}</sub></b><div class="mbar"><i style="width:${s.totals.q ? pct(s.totals.c, s.totals.q) : 0}%"></i></div></div>
+    <div class="m"><small>السلسلة</small><b class="fig">${streak}<sub>${streak === 1 ? 'يوم' : 'أيام'}</sub></b>${weekDots()}</div>
+    <button class="m tap" data-act="tab" data-arg="prog"><small>التقدير</small><b class="fig">${est.ready ? est.score : '—'}<sub>/100</sub></b>${ruler(est.score, {ready: est.ready, compact: true})}</button>
+    <div class="m"><small>الدقة</small><b class="fig">${s.totals.q ? pct(s.totals.c, s.totals.q) : '—'}<sub>${s.totals.q ? '%' : ''}</sub></b><div class="mbar"><i style="width:${s.totals.q ? pct(s.totals.c, s.totals.q) : 0}%"></i></div></div>
   </section>
   <h2 class="sec-h">الدرس الحالي</h2>
   <button class="lesson-now tap" data-act="lesson" data-arg="${L.id}">
-    <span class="ln-k">المرحلة ${L.ph} · الدرس ${C.PHASE_LESSONS(L.ph).indexOf(L) + 1 || L.idx + 1}</span>
-    <b class="ln-t"><mark>${esc(L.t)}</mark></b>
+    <span class="ln-code" dir="ltr">${L.id}</span>
+    <span class="ln-k">المرحلة ${L.ph} · الدرس ${lno}</span>
+    <b class="ln-t">${esc(L.t)}</b>
     <span class="ln-en" dir="ltr">${esc(L.en)}</span>
-    <span class="ln-f"><span class="ln-bar"><i style="width:${Math.round(stageF * 100)}%"></i></span><span>${stageT}</span></span>
+    <span class="ln-f"><span class="ln-bub">${stageBub}</span><span>${stageT}</span></span>
   </button>
   <div class="list">
     ${row(TI.mist, 'مراجعة الأخطاء', due ? `<span class="count">${due}</span>` : '', 'data-act="reviewNow"')}
@@ -151,8 +212,8 @@ VIEW.path = function () {
     if (ls.length) inner = ls.map((L, i) => {
       const state = C.lessonState(L.id), st = s.lessons[L.id] || {};
       const icon = state === 'done' ? `<i class="ls done">${ICON.check}</i>` : state === 'current' ? `<i class="ls cur">${i + 1}</i>` : `<i class="ls lock">${i + 1}</i>`;
-      const right = state === 'done' ? (st.weak ? '<span class="tagm warn">تقوية</span>' : st.best != null ? `<span class="num">${st.best}%</span>` : '') : state === 'current' ? `<span class="tagm cur">الآن</span>` : `<span class="lk">${TI.lock}</span>`;
-      return `<button class="lrow ${state}" data-act="lesson" data-arg="${L.id}">${icon}<span class="lt"><b>${state === 'current' ? `<mark>${esc(L.t)}</mark>` : esc(L.t)}</b><small dir="ltr">${esc(L.en)}</small></span>${right}</button>`;
+      const right = state === 'done' ? (st.weak ? '<span class="tagm warn">تقوية</span>' : strength(st.best)) : state === 'current' ? `<span class="tagm cur">الآن</span>` : `<span class="lk">${TI.lock}</span>`;
+      return `<button class="lrow ${state}" data-act="lesson" data-arg="${L.id}">${icon}<span class="lt"><b>${esc(L.t)}</b><small dir="ltr"><em>${L.id}</em>${esc(L.en)}</small></span>${right}</button>`;
     }).join('');
     else inner = `<div class="gate"><span>${ph.gate.mock} محاكاة كاملة بدرجة ${ph.gate.min}+</span><b class="num">${p.done}/${p.total}</b></div><button class="lrow current" data-act="tab" data-arg="train"><i class="ls cur">${ICON.fwd}</i><span class="lt"><b>ابدأ محاكاة</b><small>التدريب</small></span></button>`;
     return `<details class="phase ${isDone ? 'done' : ''} ${isCur ? 'cur' : ''}" ${open ? 'open' : ''}><summary><span class="ph-n">${isDone ? ICON.check : ph.id}</span><span class="ph-t"><b>${esc(ph.t)}</b><small>${esc(ph.d)}</small></span><span class="ph-p"><span class="num">${p.done}/${p.total}</span><span class="ph-bar"><i style="width:${pct(p.done, p.total)}%"></i></span></span></summary><div class="ph-body">${inner}</div></details>`;
@@ -197,14 +258,13 @@ VIEW.mist = function () {
     <div><b class="num good-t">${fixed}</b><small>عولجت</small></div>
     <div class="duo-bar"><i style="width:${pct(fixed, open + fixed)}%"></i></div>
   </section>
-  <div class="seg-scroll"><div class="seg">${seg.map(([k, t]) => `<button class="${mFilter === k ? 'on' : ''}" data-act="mfilter" data-arg="${k}">${t}</button>`).join('')}</div></div>
+  ${segHTML('mfilter', seg, mFilter, 'mfilter')}
   ${open ? `<button class="btn primary wide" data-act="reviewMist">راجع أخطائي الآن</button>` : ''}
   ${!ms.length ? `<div class="empty">${TI.mist}<p>لا توجد أخطاء${mFilter !== 'all' ? ' في هذا القسم' : ''}</p></div>` : ''}
   ${groups.length ? `<div class="list">${groups.map(([k, x]) => {
     const sk = STEP.skills[k] || {n: k, why: ''}, acc = C.skillAcc(k);
     const state = x.f >= x.n ? 'good' : C.skillState(k) === 'weak' ? 'bad' : 'warn';
-    const label = x.f >= x.n ? 'تحسّن' : state === 'bad' ? 'ضعيف' : 'يتحسن';
-    return `<details class="mgroup"><summary><span class="mg-dot ${state}"></span><span class="mg-t"><b>${esc(sk.n)}</b><small>${esc(sk.why)}</small></span><span class="mg-r"><span class="tagm ${state}">${label}</span><small class="num">${x.n - x.f} مفتوح${acc != null ? ` · ${acc}%` : ''}</small></span></summary>
+        return `<details class="mgroup"><summary><span class="mg-dot ${state}"></span><span class="mg-t"><b>${esc(sk.n)}</b><small>${esc(sk.why)}</small></span><span class="mg-r">${strength(acc)}<small class="num">${x.n - x.f} مفتوح${acc != null ? ` · ${acc}%` : ''}</small></span></summary>
       <div class="mg-list">${x.list.slice(-6).reverse().map(m => {
         const q = m.id ? C.Q[m.id] : m.gq; if (!q) return '';
         const qt = (q.q || '').replace(/\[\[(.+?)\]\]/g, '<u>$1</u>');
@@ -223,15 +283,17 @@ VIEW.prog = function () {
   const mastered = ks.filter(k => C.skillState(k) === 'mastered');
   const weak = ks.filter(k => ['weak', 'learning'].includes(C.skillState(k))).sort((a, b) => C.skillAcc(a) - C.skillAcc(b));
   const fixed = s.mistakes.filter(m => m.fixed).length, total = s.mistakes.length;
-  const days = []; for (let i = 13; i >= 0; i--) { const dd = new Date(Date.now() - i * 864e5), d = C.today(dd); days.push([d, Math.round(((s.days[d] || {}).sec || 0) / 60), dd.getDay()]); }
-  const maxM = Math.max(40, ...days.map(x => x[1]));
+  // 16-week calendar heatmap, weeks start on Sunday (idea after cal-heatmap, MIT)
+  const WEEKS = 16, now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay() - (WEEKS - 1) * 7);
+  const cols = []; for (let w = 0; w < WEEKS; w++) { const c = []; for (let k = 0; k < 7; k++) { const dd = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + k); const d = C.today(dd); c.push(dd > now ? '<i class="fut"></i>' : `<i class="h${heatLevel(Math.round(((s.days[d] || {}).sec || 0) / 60))} ${d === C.today() ? 'now' : ''}" title="${d}"></i>`); } cols.push(`<span>${c.join('')}</span>`); }
+  const studiedDays = Object.keys(s.days).filter(C.studied).length;
   const toward = Math.round(Math.min(1, doneL / STEP.lessons.length) * 100);
   const wk = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
   return head('التقدم', '', `<button class="icon-btn" data-act="report" aria-label="تقرير">${TI.share}</button>`) + `
   <section class="score">
     <div class="sc-row">
-      <div><small>${est.ready ? (est.fromMock ? 'تقديرك من المحاكاة' : 'تقديرك الحالي') : 'التقدير'}</small><div class="sc-big"><b class="num">${est.ready ? est.score : '—'}</b><span>/100</span></div></div>
-      <div class="sc-goal"><small>الهدف</small><b class="num" dir="ltr">90+</b></div>
+      <div><small>${est.ready ? (est.fromMock ? 'تقديرك من المحاكاة' : 'تقديرك الحالي') : 'التقدير'}</small><div class="sc-big"><b class="fig">${est.ready ? est.score : '—'}</b><span>/100</span></div></div>
+      <div class="sc-goal"><small>الهدف</small><b class="fig" dir="ltr">90+</b></div>
     </div>
     ${ruler(est.score, {ready: est.ready})}
     <p class="sc-note">${est.ready ? (est.score >= 90 ? 'أنت في منطقة الهدف' : `باقي <b class="num">${90 - est.score}</b> درجة للهدف`) : 'يظهر بعد 12 إجابة على الأقل في كل قسم'}</p>
@@ -246,14 +308,15 @@ VIEW.prog = function () {
   </section>
   <h2 class="sec-h">الأقسام<span>الخط = 90%</span></h2>
   <div class="list bars">${['rd', 'gr', 'ls', 'ca', 'vc'].map(sec => { const st = C.sectionStats(sec); return `<div class="bar-row"><span class="br-ic">${TI[SEC_IC[sec]]}</span><span>${STEP.sections[sec].n}</span><div class="bar goal ${st && st.acc >= 90 ? 'hit' : ''}"><i style="width:${st ? st.acc : 0}%"></i></div><b class="num">${st ? st.acc + '%' : '—'}</b></div>`; }).join('')}</div>
-  <h2 class="sec-h">آخر 14 يومًا<span>الخط = 30 د</span></h2>
-  <div class="chart"><div class="ch-goal" style="bottom:${30 / maxM * 100}%"></div>${days.map(([d, m, wd], i) => `<div class="dcol ${m >= 30 ? 'full' : m ? 'part' : ''} ${i === 13 ? 'now' : ''}"><i style="height:${m ? Math.max(6, m / maxM * 100) : 3}%"></i><small>${wk[wd]}</small></div>`).join('')}</div>
+  <h2 class="sec-h">أيام الدراسة<span class="num">${studiedDays} يوم</span></h2>
+  <div class="heat"><div class="hm-days">${wk.map((x, k) => `<small>${k % 2 ? '' : x}</small>`).join('')}</div><div class="hm">${cols.join('')}</div></div>
+  <div class="hm-key"><small>0</small><i class="h1"></i><i class="h2"></i><i class="h3"></i><i class="h4"></i><small>30+ د</small></div>
   <h2 class="sec-h">المراحل<span class="num">${toward}% من المنهج</span></h2>
   <div class="list bars">${STEP.phases.map(ph => { const p = C.phaseProgress(ph.id); return `<div class="bar-row"><span class="br-n num">${ph.id}</span><span>${esc(ph.t)}</span><div class="bar ${p.done >= p.total ? 'hit' : ''}"><i style="width:${pct(p.done, p.total)}%"></i></div><b class="num">${p.done}/${p.total}</b></div>`; }).join('')}</div>
   <h2 class="sec-h">أتقنتها<span class="num">${mastered.length}</span></h2>
   <div class="chips">${mastered.length ? mastered.map(k => `<span class="chip good">${ICON.check}${esc(STEP.skills[k].n)}</span>`).join('') : '<span class="muted small">تظهر بعد 5 إجابات أغلبها صحيحة في المهارة</span>'}</div>
   <h2 class="sec-h">تحتاج تحسين<span class="num">${weak.length}</span></h2>
-  <div class="list">${weak.length ? weak.slice(0, 8).map(k => { const a = C.skillAcc(k); return `<button class="row tap" data-act="reviewSkill" data-arg="${k}"><span class="r-t">${esc(STEP.skills[k].n)}</span><span class="r-v"><span class="hbar ${a < 60 ? 'bad' : ''}"><i style="width:${a}%"></i></span><b class="num ${a < 60 ? 'bad-t' : ''}">${a}%</b></span><span class="r-ch">${TI.chev}</span></button>`; }).join('') : '<div class="row"><span class="muted">لا شيء الآن</span></div>'}</div>
+  <div class="list">${weak.length ? weak.slice(0, 8).map(k => { const a = C.skillAcc(k); return `<button class="row tap" data-act="reviewSkill" data-arg="${k}"><span class="r-t">${esc(STEP.skills[k].n)}</span><span class="r-v">${strength(a)}<b class="num ${a < 60 ? 'bad-t' : ''}">${a}%</b></span><span class="r-ch">${TI.chev}</span></button>`; }).join('') : '<div class="row"><span class="muted">لا شيء الآن</span></div>'}</div>
   <h2 class="sec-h">سجل الأخطاء</h2>
   <div class="list bars"><div class="bar-row"><span class="br-ic">${TI.mist}</span><span>عولجت</span><div class="bar"><i style="width:${pct(fixed, total)}%"></i></div><b class="num">${fixed}/${total}</b></div></div>
   <h2 class="sec-h">الإنجازات<span class="num">${C.ACH.filter(a => s.ach[a.id]).length}/${C.ACH.length}</span></h2>
@@ -263,10 +326,10 @@ VIEW.prog = function () {
 
 /* ---------- sub pages ---------- */
 const SUB = {};
-const back = t => `<header class="top sub"><button class="back" data-act="back">${ICON.back}<span>رجوع</span></button><h1>${t}</h1></header>`;
+const back = t => `<div class="nav sub"><button class="back" data-act="back">${ICON.back}<span>رجوع</span></button><span class="nav-t">${t}</span><span class="nav-b"></span></div><header class="top"><h1>${t}</h1></header>`;
 SUB.settings = function () {
   const s = S(), st = s.settings, push = s.push || {};
-  const seg = (key, opts) => `<div class="seg full">${opts.map(([v, t]) => `<button class="${String(st[key]) === String(v) ? 'on' : ''}" data-act="set" data-arg="${key}:${v}">${t}</button>`).join('')}</div>`;
+  const seg = (key, opts) => segHTML(key, opts, st[key], 'set');
   return back('الإعدادات') + `
   <h2 class="sec-h">الاسم</h2>
   <div class="list"><label class="row">${TI.user}<input id="nm" class="inp" placeholder="اسمك" value="${esc(s.name)}" maxlength="24"></label></div>
@@ -306,7 +369,7 @@ SUB.about = function () {
     <section><span class="src">عن بنك الأسئلة</span>
     <p>كل الأسئلة والنصوص هنا من إعداد التطبيق على أنماط STEP الشائعة. ليست تجميعات ولا أسئلة مسرّبة، ولا يوجد ضمان أن أي سؤال سيأتي في الاختبار. الهدف أن تفهم القاعدة فتحل أي سؤال بنفس النمط.</p></section>
     <section><span class="src">التصميم</span>
-    <p class="muted small" dir="ltr">Type: Readex Pro (SIL OFL 1.1). Icons: Phosphor Icons (MIT). Interaction patterns adapted from Khan Academy Wonder Blocks (MIT).</p></section>
+    <p class="muted small" dir="ltr">Type: Readex Pro, Fraunces (SIL OFL 1.1). Icons: Phosphor Icons (MIT). Patterns adapted from open-source projects: answer choices and pressed controls from Khan Academy Perseus and Wonder Blocks (MIT); sheets from vaul (MIT); toasts from sonner (MIT); large titles, segmented controls and lists from Framework7 (MIT); lesson checkpoints from Oppia (Apache-2.0); calendar heatmap after cal-heatmap (MIT); strength bars and floating tab bar after Mural (MIT); rings after MKRingProgressView (MIT); swipe cards after MDCSwipeToChoose (MIT); easing from Open Props (MIT); answer streak after WordPecker (MIT).</p></section>
   </article>`;
 };
 
