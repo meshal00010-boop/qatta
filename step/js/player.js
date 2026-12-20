@@ -43,6 +43,40 @@ const tts = C.tts = {
 tts.load();
 C.say = t => tts.play([['F', t]]);
 
+/* ---------- tutor helpers ---------- */
+/* grammar terms: the first mention in a block becomes tappable and opens a plain meaning */
+const TERM_RE = (() => {
+  const ks = Object.keys(STEP.TERMS || {}).sort((a, b) => b.length - a.length);
+  return ks.length ? new RegExp('(^|[^\\u0621-\\u064A])([\\u0648\\u0628\\u0644\\u0641\\u0643]?)(' + ks.join('|') + ')(?![\\u0621-\\u064A])', 'g') : null;
+})();
+function terms(html, seen = new Set()) {
+  if (!TERM_RE || !html) return html;
+  let inEn = 0;
+  return html.split(/(<[^>]+>)/).map(t => {
+    if (t[0] === '<') { if (/^<span class="en"/.test(t)) inEn++; else if (inEn && t === '</span>') inEn--; return t; }
+    if (inEn) return t;
+    return t.replace(TERM_RE, (m, a, b, k) => {
+      const d = STEP.TERMS[k]; if (seen.has(d)) return m; seen.add(d);
+      return `${a}${b}<span class="term" role="button" tabindex="0" data-k="${esc(k)}">${k}</span>`;
+    });
+  }).join('');
+}
+C.terms = terms;
+function termSheet(k) { if (STEP.TERMS[k]) C.sheet(`<h3>${esc(k)}</h3><div class="prose"><p>${fmtInline(STEP.TERMS[k])}</p></div>`); }
+/* numbered steps written as "a|b|c" */
+function stepsHTML(str, seen) { return str ? `<ol class="how">${str.split('|').map(x => `<li><span>${terms(fmtInline(x), seen)}</span></li>`).join('')}</ol>` : ''; }
+C.stepsHTML = stepsHTML;
+/* a display copy with the choices shuffled, so the right answer isn't always in the same place.
+   _map turns a shown index back into the stored one (records keep stored indexes) */
+function view(q) {
+  if (!q || !q.o || q.t === 'err' || q.gen || q.t === 'order') return q;
+  const idx = shuffle(q.o.map((x, i) => i));
+  return Object.assign({}, q, {o: idx.map(i => q.o[i]), w: q.w ? idx.map(i => q.w[i]) : q.w, a: idx.indexOf(q.a), _map: idx});
+}
+const back = (v, i) => (v._map && typeof i === 'number' ? v._map[i] : i);
+/* easiest first, keeping the given order within a level */
+const byD = qs => qs.map((q, i) => [q, i]).sort((a, b) => ((a[0].d || 1) - (b[0].d || 1)) || a[1] - b[1]).map(x => x[0]);
+
 /* ---------- overlay player ---------- */
 const P = C.P = {};
 let ov, body, foot, bar, lbl, closer = null, combo = 0;
@@ -52,6 +86,7 @@ P.open = function (opts = {}) {
   combo = 0;
   body = ov.querySelector('#ovB'); foot = ov.querySelector('#ovF'); bar = ov.querySelector('.ov-prog i'); lbl = ov.querySelector('.ov-lbl');
   ov.classList.add('on'); document.body.classList.add('ov-open');
+  ov.onclick = e => { const t = e.target.closest('.term'); if (t) { e.stopPropagation(); termSheet(t.dataset.k); } };
   ov.querySelector('#ovX').onclick = () => (opts.confirmClose ? C.confirm(opts.confirmClose, 'خروج').then(y => y && P.close()) : P.close());
   closer = opts.onClose || null;
   C.timerOn();
@@ -96,7 +131,7 @@ P.explain = function (part, {simple = false, title, no} = {}) {
     body.innerHTML = `<article class="lesson">
       ${simple ? '<div class="tag soft">بطريقة أبسط</div>' : no ? `<div class="part-no num">${no}</div>` : ''}
       <h2>${esc(title || part.h)}</h2>
-      <div class="prose">${fmt(simple ? part.simple : part.b)}</div>
+      <div class="prose">${terms(fmt(simple ? part.simple : part.b))}</div>
       ${!simple && ex ? `<div class="exs">${ex}</div>` : ''}
     </article>`;
     body.querySelectorAll('[data-say]').forEach(b => b.onclick = () => C.say(b.dataset.say));
@@ -114,11 +149,11 @@ P.card = function ({title, html, primary = 'متابعة', secondary, icon}) {
 };
 
 /* ---------- question rendering ---------- */
-function passageHTML(pid, glossary) {
+function passageHTML(pid, glossary, skip) {
   const P2 = STEP.passages[pid]; if (!P2) return '';
   if (P2.au) return '';
   let txt = esc(P2.txt);
-  if (glossary && P2.g) Object.keys(P2.g).forEach(w => {
+  if (glossary && P2.g) Object.keys(P2.g).filter(w => !skip || w.toLowerCase() !== skip).forEach(w => {
     const re = new RegExp('\\b(' + w.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + ')\\b', 'i');
     txt = txt.replace(re, `<span class="gl" data-g="${esc(P2.g[w])}">$1</span>`);
   });
@@ -145,20 +180,32 @@ function transcriptHTML(pid) {
   const P2 = STEP.passages[pid]; if (!P2 || !P2.au) return '';
   return `<details class="script"><summary>${ICON.text}<span>النص المسموع</span></summary><div dir="ltr">${P2.au.map(([g, t]) => `<p><b>${g === 'M' ? 'Man' : 'Woman'}:</b> ${esc(t)}</p>`).join('')}</div></details>`;
 }
-function feedbackHTML(q, chosen, ok) {
+function feedbackHTML(q, chosen, ok, {how = true} = {}) {
   let h = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="fb-h">${ok ? ICON.check + '<b>صحيح</b>' : '<b>ليست الإجابة الصحيحة</b>'}</div>`;
   if (!ok) {
     const why = q.w && q.w[chosen];
     const yours = q.t === 'order' ? (chosen || []).join(' ') : q.o ? q.o[chosen] : '';
     const right = q.t === 'order' ? q.words.join(' ') : q.o[q.a];
     h += `<div class="fb-row"><span>إجابتك</span><bdi class="en">${esc(yours)}</bdi></div>`;
-    if (why) h += `<div class="fb-why">${fmtInline(why)}</div>`;
+    const seen = new Set();
+    if (why) h += `<div class="fb-why">${terms(fmtInline(why), seen)}</div>`;
     h += `<div class="fb-row good"><span>الصحيح</span><bdi class="en">${esc(right)}</bdi></div>`;
+    h += `<div class="fb-e">${terms(fmtInline(q.e || ''), seen)}</div>`;
+    if (how && STEP.HOW && STEP.HOW[q.k]) h += `<div class="fb-how"><b>الطريقة</b>${stepsHTML(STEP.HOW[q.k], seen)}</div>`;
+    return h + '</div>';
   }
-  h += `<div class="fb-e">${fmtInline(q.e || '')}</div>`;
-  const sk = STEP.skills[q.k];
-  if (!ok && sk) h += `<div class="fb-skill">${esc(sk.n)}</div>`;
+  h += `<div class="fb-e">${terms(fmtInline(q.e || ''))}</div>`;
   return h + '</div>';
+}
+/* every choice with why it's right or wrong: used for the worked example */
+function elimHTML(v, cd, ok) {
+  if (!v.o) return feedbackHTML(v, cd, ok);
+  const seen = new Set();
+  const rows = v.o.map((o, i) => {
+    const r = i === v.a, mine = i === cd;
+    return `<div class="el ${r ? 'ok' : ''} ${mine && !r ? 'no' : ''}"><span class="el-l">${r ? ICON.check : ICON.x}</span><div class="el-b"><bdi class="en" ${AR.test(o) ? '' : 'dir="ltr"'}>${esc(o)}</bdi>${!r && v.w && v.w[i] ? `<small>${terms(fmtInline(v.w[i]), seen)}</small>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="fb ${ok ? 'ok' : 'no'}"><div class="fb-h">${ok ? ICON.check + '<b>صحيح</b>' : '<b>ليست الإجابة الصحيحة</b>'}</div><div class="elim">${rows}</div><div class="fb-e">${terms(fmtInline(v.e || ''), seen)}</div></div>`;
 }
 C.feedbackHTML = feedbackHTML;
 
@@ -169,7 +216,8 @@ C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {
   const qAr = AR.test(q.q);
   let h = '';
   if (header) h += `<div class="q-head">${header}</div>`;
-  if (q.p && !isListen) h += passageHTML(q.p, mode === 'learn');
+  const asked = (String(q.q).match(/["“]([^"”]+)["”]/) || [])[1];
+  if (q.p && !isListen) h += passageHTML(q.p, mode === 'learn', asked && asked.toLowerCase());
   if (isListen) h += audioHTML(q.p);
   const hint = isOrder ? 'رتّب الكلمات' : isErr ? 'اختر الجزء الخاطئ' : isListen ? 'استمع ثم أجب' : q.p ? 'اختر الإجابة حسب النص' : '';
   if (hint) h += `<div class="q-hint">${hint}</div>`;
@@ -232,23 +280,30 @@ C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {
 };
 
 /* ask in learn mode: shows feedback, waits for "next" */
-P.ask = function (q, {src = 'lesson', header, record = true, nextLabel = 'التالي'} = {}) {
+/* one question, answered before anything is revealed; then the correction.
+   how: show the steps for this skill above the question, and explain every choice after */
+P.ask = function (q, {src = 'lesson', header, record = true, nextLabel = 'التالي', how = false} = {}) {
+  const v = view(q);
   return P.wait(done => {
     const wrap = document.createElement('div'); wrap.className = 'q';
-    body.innerHTML = ''; body.appendChild(wrap);
+    body.innerHTML = '';
+    if (how && STEP.HOW && STEP.HOW[q.k]) body.insertAdjacentHTML('beforeend', `<section class="how-card"><h3>كيف تختار؟</h3>${stepsHTML(STEP.HOW[q.k])}</section>`);
+    body.appendChild(wrap);
     P.foot('');
     let res = null;
     /* feedback rises from the bottom as a sheet (vaul easing, MIT); the question stays in view */
-    const showNext = (chosen, ok) => {
-      P.foot(`<div class="fbs-in">${feedbackHTML(q, chosen, ok)}${q.t === 'listen' ? transcriptHTML(q.p) : ''}</div>${btn(nextLabel, 'primary', 'nx')}`);
+    const showNext = (cd, ok) => {
+      P.foot(`<div class="fbs-in">${how ? elimHTML(v, cd, ok) : feedbackHTML(v, cd, ok)}${q.t === 'listen' ? transcriptHTML(q.p) : ''}</div>${btn(nextLabel, 'primary', 'nx')}`);
       foot.classList.add('fbs', ok ? 'ok' : 'no');
+      foot.querySelector('.fbs-in').scrollTop = 0;
       foot.querySelector('#nx').onclick = () => done(res);
     };
-    C.renderQ(wrap, q, {mode: 'learn', header, inlineFb: false, onPick: (chosen, ok) => {
+    C.renderQ(wrap, v, {mode: 'learn', header, inlineFb: false, onPick: (cd, ok) => {
+      const chosen = back(v, cd);
       res = {ok, chosen, q};
       if (record) C.record(q, ok, chosen, src);
       bumpCombo(ok);
-      showNext(chosen, ok);
+      showNext(cd, ok);
     }});
     if (q.t === 'order') {
       P.foot(btn('تحقق', 'primary', 'ck'));
@@ -264,7 +319,7 @@ P.test = async function (qs, {label = 'اختبار', src = 'quiz'} = {}) {
   const ans = [];
   for (let i = 0; i < qs.length; i++) {
     P.progress(i / qs.length, `${label} · ${i + 1}/${qs.length}`);
-    const q = qs[i];
+    const q = qs[i], v = view(q);
     const r = await P.wait(done => {
       const wrap = document.createElement('div'); wrap.className = 'q';
       body.innerHTML = ''; body.appendChild(wrap);
@@ -277,14 +332,39 @@ P.test = async function (qs, {label = 'اختبار', src = 'quiz'} = {}) {
         return;
       }
       P.foot(btn('التالي', 'primary', 'nx')); const nx = foot.querySelector('#nx'); nx.disabled = true;
-      C.renderQ(wrap, q, {mode: 'test', onPick: i2 => { chosen = i2; nx.disabled = false; }});
-      nx.onclick = () => done({chosen, ok: chosen === q.a});
+      C.renderQ(wrap, v, {mode: 'test', onPick: i2 => { chosen = i2; nx.disabled = false; }});
+      nx.onclick = () => done({chosen: back(v, chosen), ok: chosen === v.a});
     });
     if (r.order) { r.chosen = wrapOrderChoice(); }
     C.record(q, r.ok, r.chosen, src);
     ans.push(r);
   }
   P.progress(1);
+  return ans;
+};
+/* tutor run: one question at a time with instant correction, easiest first.
+   after a miss, a confirming question on the same skill (up to 2) before moving on */
+P.tutor = async function (qs, {src = 'drill', label, prog = [0, 1], used = new Set(), head, onAnswer} = {}) {
+  const ans = [];
+  qs.forEach(q => used.add(q.id));
+  for (let i = 0; i < qs.length; i++) {
+    const q = qs[i];
+    P.progress(prog[0] + (prog[1] - prog[0]) * i / qs.length, label ? `${label} · ${i + 1}/${qs.length}` : null);
+    const harder = i && ans[i - 1].ok && (q.d || 1) > (qs[i - 1].d || 1);
+    const header = (head && head(q, i)) || (harder ? 'أصعب شوي' : undefined);
+    const r = await P.ask(q, {src, header, record: !q.word});
+    onAnswer && onAnswer(q, r);
+    ans.push(r);
+    if (!r.ok && !q.word) {
+      for (let t = 0; t < 2; t++) {
+        const f = C.followQ(q, used); if (!f) break;
+        used.add(f.id);
+        const r2 = await P.ask(f, {src: 'practice', header: 'مثال للتأكد'});
+        if (r2.ok) break;
+      }
+    }
+  }
+  P.progress(prog[1]);
   return ans;
 };
 function wrapOrderChoice() { const a = body.querySelectorAll('.order-ans .chip'); return Array.from(a, x => x.textContent); }
@@ -332,11 +412,20 @@ function buildQuiz(L, used = new Set(), forceN) {
   return shuffle(out);
 }
 C.buildQuiz = buildQuiz;
-function nextPracticeQ(L, skill, used) {
+/* next question for a skill at about the given difficulty (1–3); generated ones are level 1 */
+function nextPracticeQ(L, skill, used, level = 1) {
   const pool = lessonQs(L).filter(q => q.k === skill);
-  const fresh = shuffle(pool.filter(q => !used.has(q.id)));
-  if (fresh.length && (Math.random() < .65 || !C.genFor(skill))) return fresh[0];
-  return C.genFor(skill) || shuffle(pool)[0] || null;
+  const fresh = pool.filter(q => !used.has(q.id));
+  const g = C.genFor(skill), gOk = g && g.k === skill;
+  if (level <= 1 && gOk && (Math.random() < .5 || !fresh.some(q => (q.d || 1) === 1))) return g;
+  if (fresh.length) { const dist = q => Math.abs((q.d || 1) - level), m = Math.min(...fresh.map(dist)); return C.pick(fresh.filter(q => dist(q) === m)); }
+  return (gOk ? g : null) || C.pick(pool) || null;
+}
+/* the worked example after an explanation: an easy question on the part's first skill */
+function howQ(L, k, used) {
+  if (!STEP.HOW || !STEP.HOW[k]) return null;
+  const g = C.genFor(k); if (g && g.k === k) return g;
+  return lessonQs(L).filter(q => q.k === k && !used.has(q.id) && q.o).sort((a, b) => (a.d || 1) - (b.d || 1))[0] || null;
 }
 const markDay = b => { const d = C.day(); d.blocks = d.blocks || {}; d.blocks[b] = 1; C.save(); };
 C.markDay = markDay;
@@ -370,7 +459,7 @@ async function lessonStages(L, st) {
     } else if (st.stage === 'practice') {
       await runPractice(L, st, L.skills);
       st.stage = 'quiz'; C.save(); markDay('practice');
-      await P.card({title: 'جاهز للاختبار القصير', html: `<p>${L.quizN || 6} أسئلة بدون تصحيح فوري. تحتاج 80% للانتقال.</p>`, primary: 'ابدأ الاختبار'});
+      await P.card({title: 'جاهز للاختبار القصير', html: `<p>${L.quizN || 6} أسئلة، تحتاج 80% للانتقال.</p>`, primary: 'ابدأ الاختبار'});
     } else if (st.stage === 'quiz') {
       await runQuiz(L, st, {});
     } else if (st.stage === 'remedy') {
@@ -403,13 +492,16 @@ async function learnParts(L, st) {
     P.progress(.1 + .45 * pi / L.parts.length, `الشرح · ${pi + 1}/${L.parts.length}`);
     await P.explain(part, {no: `${pi + 1}/${L.parts.length}`});
     const used = new Set();
+    // explanation → how to choose, on one easy question → your turn
+    const k0 = ((part.ch || [])[0] || {}).k, wq = k0 && howQ(L, k0, used);
+    if (wq) { used.add(wq.id); await P.ask(wq, {src: 'lesson', how: true}); }
     for (const [i, q0] of (part.ch || []).entries()) {
       let q = C.Q[`${L.id}-c${pi}-${i}`] || q0;
       let tries = 0, okRun = 0, missed = false;
       // after a mistake, one right answer isn't enough: two in a row on similar questions (max 6)
       while (tries < 6) {
         used.add(q.id);
-        const r = await P.ask(q, {src: 'lesson', header: tries ? 'مثال مشابه' : 'تأكد من فهمك'});
+        const r = await P.ask(q, {src: 'lesson', header: !tries ? 'دورك' : okRun ? 'واحد بعد للتأكد' : 'مثال للتأكد'});
         tries++;
         if (r.ok) { okRun++; if (okRun >= (missed ? 2 : 1)) break; }
         else {
@@ -417,7 +509,7 @@ async function learnParts(L, st) {
           okRun = 0; wrongBy[q.k] = (wrongBy[q.k] || 0) + 1;
           if (wrongBy[q.k] === 2 && part.simple) await P.explain(part, {simple: true, title: part.h});
         }
-        q = nextPracticeQ(L, q.k, used) || q;
+        q = nextPracticeQ(L, q.k, used, 1) || q;
       }
     }
     st.part = pi + 1; C.save();
@@ -426,36 +518,42 @@ async function learnParts(L, st) {
   }
 }
 
-async function runPractice(L, st, skills, {cap = 16, label = 'التطبيق'} = {}) {
-  const streak = {}, wrong = {}, used = new Set();
-  const avail = k => (lessonQs(L).filter(q => q.k === k).length) + (C.genFor(k) ? 99 : 0);
-  const need = k => Math.min(2, Math.max(1, avail(k)));
-  skills = skills.filter(k => avail(k) > 0);
-  let n = 0;
-  while (n < cap) {
-    const left = skills.filter(k => (streak[k] || 0) < need(k));
-    if (!left.length) break;
-    const k = left.sort((a, b) => (streak[a] || 0) - (streak[b] || 0) || Math.random() - .5)[0];
-    const q = nextPracticeQ(L, k, used); if (!q) break;
-    used.add(q.id);
-    const done = skills.reduce((a, s) => a + Math.min(need(s), streak[s] || 0), 0), tot = skills.reduce((a, s) => a + need(s), 0);
-    P.progress(.55 + .3 * done / tot, label);
-    const r = await P.ask(q, {src: 'practice'});
-    n++;
-    if (r.ok) streak[k] = (streak[k] || 0) + 1;
-    else {
-      streak[k] = 0; wrong[k] = (wrong[k] || 0) + 1;
-      if (wrong[k] === 2) { const p = partFor(L, k); if (p.simple) await P.explain(p, {simple: true}); }
+/* one skill at a time: start easy, a right answer steps up, a miss steps down and confirms.
+   a skill is done after two right in a row, one of them above level 1 when the lesson has such */
+async function runPractice(L, st, skills, {per = 8, label = 'التطبيق'} = {}) {
+  const used = new Set(), weak = [];
+  const pool = k => lessonQs(L).filter(q => q.k === k);
+  skills = skills.filter(k => pool(k).length || C.genFor(k));
+  for (const [si, k] of skills.entries()) {
+    const hard = pool(k).some(q => (q.d || 1) >= 2);
+    let level = 1, run = 0, top = 0, miss = 0, n = 0, prev = null, done = false;
+    while (n < per) {
+      const q = nextPracticeQ(L, k, used, level); if (!q) break;
+      used.add(q.id);
+      P.progress(.55 + .3 * (si + Math.min(.9, n / per)) / skills.length, label);
+      const header = !n ? esc(STEP.skills[k].n) : prev && !prev.ok ? 'مثال للتأكد' : (q.d || 1) > (prev.q.d || 1) ? 'أصعب شوي' : undefined;
+      const r = await P.ask(q, {src: 'practice', header});
+      n++; prev = r;
+      if (r.ok) {
+        run++; top = Math.max(top, q.d || 1); level = Math.min(3, level + 1);
+        if (run >= 2 && (top >= 2 || !hard)) { done = true; break; }
+      } else {
+        run = 0; miss++; level = Math.max(1, level - 1);
+        if (miss === 2) { const p = partFor(L, k); if (p.simple) await P.explain(p, {simple: true, title: STEP.skills[k].n}); }
+      }
     }
+    if (done) { if (si < skills.length - 1) C.toast(`ثبتت: ${STEP.skills[k].n}`, ICON.check); }
+    else weak.push(k);
   }
-  st.practiceWeak = skills.filter(k => (streak[k] || 0) < need(k));
+  st.practiceWeak = weak;
   C.save();
 }
 
 async function runQuiz(L, st, {testout}) {
   const used = new Set(Object.keys(C.Q).filter(id => id.startsWith(L.id + '-c')));
-  const qs = buildQuiz(L, used);
-  const ans = await P.test(qs, {label: 'الاختبار القصير', src: 'quiz'});
+  const qs = byD(buildQuiz(L, used));
+  // only the first answer to each question counts; a miss gets a confirming question that isn't scored
+  const ans = await P.tutor(qs, {src: 'quiz', label: 'الاختبار القصير', prog: [.85, .98]});
   const c = ans.filter(a => a.ok).length, need = Math.ceil(qs.length * PASS), pass = c >= need;
   st.quiz = st.quiz || []; st.quiz.push({d: C.today(), score: c, total: qs.length, wrong: qs.filter((q, i) => !ans[i].ok).map(q => q.k)});
   st.best = Math.max(st.best || 0, pct(c, qs.length));
@@ -494,7 +592,7 @@ async function remedy(L, st) {
     const p = partFor(L, k);
     if (p.simple) await P.explain(p, {simple: true, title: STEP.skills[k].n});
   }
-  await runPractice(L, st, weak, {cap: 12, label: 'تقوية'});
+  await runPractice(L, st, weak, {per: 6, label: 'تقوية'});
 }
 
 /* revisit a finished lesson: read again, or practise */
@@ -510,10 +608,10 @@ C.revisitLesson = async function (id) {
       ['a', 'b', 'c'].forEach(x => foot.querySelector('#' + x).onclick = () => done(x));
     });
     if (r === 'a') { for (const p of L.parts) await P.explain(p); P.close(); }
-    else if (r === 'b') { await runPractice(L, {}, L.skills, {cap: 10}); await P.card({title: 'أحسنت', primary: 'إغلاق'}); P.close(); }
+    else if (r === 'b') { await runPractice(L, {}, L.skills, {per: 5}); await P.card({title: 'أحسنت', primary: 'إغلاق'}); P.close(); }
     else {
-      const qs = buildQuiz(L, new Set());
-      const ans = await P.test(qs, {label: 'إعادة الاختبار'});
+      const qs = byD(buildQuiz(L, new Set()));
+      const ans = await P.tutor(qs, {src: 'quiz', label: 'إعادة الاختبار'});
       const st = C.S().lessons[id]; const c = ans.filter(a => a.ok).length;
       st.quiz = st.quiz || []; st.quiz.push({d: C.today(), score: c, total: qs.length, wrong: qs.filter((q, i) => !ans[i].ok).map(q => q.k)});
       st.best = Math.max(st.best || 0, pct(c, qs.length)); if (c >= Math.ceil(qs.length * PASS)) st.weak = false; C.save();
@@ -527,7 +625,8 @@ C.revisitLesson = async function (id) {
 function vocabQ(x) {
   const others = [...new Set(shuffle(C.allWords().filter(y => y.m !== x.m)).map(y => y.m))].slice(0, 3);
   const o = shuffle([x.m].concat(others));
-  return {id: 'voc:' + x.w, k: 'v-basic', sec: 'vc', lvl: 1, q: `What does "${x.w}" mean?`, o, a: o.indexOf(x.m), e: `{${x.w}} = ${x.m}`, w: o.map(() => ''), word: x.w};
+  const owner = m => C.allWords().find(y => y.m === m);
+  return {id: 'voc:' + x.w, k: 'v-basic', sec: 'vc', lvl: 1, d: 1, q: `What does "${x.w}" mean?`, o, a: o.indexOf(x.m), e: `{${x.w}} = ${x.m}`, w: o.map(m => m === x.m ? '' : owner(m) ? `هذا معنى {${owner(m).w}}.` : ''), word: x.w};
 }
 C.runReview = async function ({inline = false, max = 8, items = null, title = 'المراجعة'} = {}) {
   if (!inline) P.open();
@@ -540,18 +639,18 @@ C.runReview = async function ({inline = false, max = 8, items = null, title = '�
     }
     const qs = list.map(it => ({it, q: it.plain ? C.Q[it.sid] : C.reviewQuestion(it)})).filter(x => x.q);
     const vq = words.map(x => ({word: x, q: vocabQ(x)}));
-    const all = shuffle(qs).concat(vq);
+    const all = byD(shuffle(qs).map(x => Object.assign(x, {d: x.q.d}))).concat(vq);
     if (!all.length) { if (!inline) { await P.card({title: 'لا توجد مراجعات الآن', primary: 'إغلاق'}); P.close(); } markDay('review'); return; }
     if (inline) await P.card({title: 'مراجعة سريعة', html: `<p>${all.length} أسئلة من أخطائك ودروسك السابقة.</p>`, primary: 'ابدأ'});
-    let c = 0;
-    for (let i = 0; i < all.length; i++) {
-      P.progress(i / all.length * (inline ? .1 : 1), `${title} · ${i + 1}/${all.length}`);
-      const x = all[i];
-      const r = await P.ask(x.q, {src: 'review', header: x.it && x.it.src !== 'seed' && !x.it.plain ? 'من أخطائك السابقة' : x.word ? 'كلمة' : x.it && x.it.src === 'seed' ? 'تقوية من دروسك السابقة' : 'مراجعة', record: !x.word});
-      if (r.ok) c++;
-      if (x.it && !x.it.plain) C.reviewResult(x.it.sid, r.ok);
-      if (x.word) { C.wordResult(x.word.w, r.ok); C.record(x.q, r.ok, r.chosen, 'review'); }
-    }
+    const at = new Map(all.map(x => [x.q, x]));
+    const ans = await P.tutor(all.map(x => x.q), {src: 'review', label: title, prog: [0, inline ? .1 : 1],
+      head: q => { const x = at.get(q); return x.it && x.it.src !== 'seed' && !x.it.plain ? 'من أخطائك السابقة' : x.word ? 'كلمة' : x.it && x.it.src === 'seed' ? 'تقوية من دروسك السابقة' : 'مراجعة'; },
+      onAnswer: (q, r) => {
+        const x = at.get(q);
+        if (x.it && !x.it.plain) C.reviewResult(x.it.sid, r.ok);
+        if (x.word) { C.wordResult(x.word.w, r.ok); C.record(x.q, r.ok, r.chosen, 'review'); }
+      }});
+    const c = ans.filter(a => a.ok).length;
     markDay('review');
     if (!inline) { await P.card({title: `${c} من ${all.length}`, html: '<p>الأخطاء اللي ما ضبطت بترجع لك لاحقًا بأسئلة مشابهة.</p>', primary: 'إغلاق', icon: ICON.check}); P.close(); }
   } catch (e) { if (e !== 'closed') throw e; }
@@ -573,14 +672,15 @@ C.reviewMistakes = function (skill) {
 C.skillDrill = async function (k) {
   P.open();
   try {
-    const used = new Set(); let c = 0; const n = 5;
+    const seen = new Set(), qs = []; const n = 5;
     for (let i = 0; i < n; i++) {
-      P.progress(i / n, `${STEP.skills[k].n} · ${i + 1}/${n}`);
-      let q = null; for (let t = 0; t < 6 && (!q || used.has(q.id)); t++) q = C.siblingQ(k, null);
-      if (!q) break; used.add(q.id);
-      const r = await P.ask(q, {src: 'practice'}); if (r.ok) c++;
+      let q = null; for (let t = 0; t < 6 && (!q || seen.has(q.id)); t++) q = C.siblingQ(k, null);
+      if (!q || seen.has(q.id)) break; seen.add(q.id); qs.push(q);
     }
-    await P.card({title: `${c} من ${n}`, primary: 'إغلاق', icon: ICON.check}); P.close();
+    if (STEP.HOW && STEP.HOW[k]) await P.card({title: esc(STEP.skills[k].n), html: stepsHTML(STEP.HOW[k]), primary: 'ابدأ'});
+    const ans = await P.tutor(byD(qs), {src: 'practice', label: STEP.skills[k].n});
+    const c = ans.filter(a => a.ok).length;
+    await P.card({title: `${c} من ${qs.length}`, primary: 'إغلاق', icon: ICON.check}); P.close();
   } catch (e) { if (e !== 'closed') console.error(e); }
 };
 
@@ -600,24 +700,22 @@ function drillSet(sec, n = 10) {
   if (sec === 'vc') {
     const lq = shuffle(fromLessons).slice(0, 4);
     const ws = shuffle(C.unlockedWords()).slice(0, n - lq.length).map(vocabQ);
-    return shuffle(lq.concat(ws));
+    return byD(shuffle(lq.concat(ws)));
   }
   const bank = sec === 'gr' ? STEP.bank.gr.map((q, i) => C.Q['G-' + i]) : STEP.bank.ca.map((q, i) => C.Q['CA-' + i]);
   const mix = shuffle(fromLessons).slice(0, Math.ceil(n / 2)).concat(shuffle(bank).slice(0, n));
-  return shuffle(mix).slice(0, n);
+  return byD(shuffle(mix).slice(0, n));
 }
 C.runDrill = async function (sec) {
   P.open();
   try {
     const qs = drillSet(sec);
     if (!qs.length) { await P.card({title: 'لا توجد أسئلة متاحة بعد', primary: 'إغلاق'}); return P.close(); }
-    const ans = [];
-    for (let i = 0; i < qs.length; i++) {
-      P.progress(i / qs.length, `${STEP.sections[sec].n} · ${i + 1}/${qs.length}`);
-      const r = await P.ask(qs[i], {src: 'drill', record: !qs[i].word});
-      if (qs[i].word) { C.wordResult(qs[i].word, r.ok); C.record(qs[i], r.ok, r.chosen, 'drill'); }
-      ans.push(r);
-    }
+    // the method for this section, the first few times
+    if (STEP.SECHOW && STEP.SECHOW[sec] && C.S().drills.filter(d => d.sec === sec).length < 3)
+      await P.card({title: 'الطريقة', html: stepsHTML(STEP.SECHOW[sec]), primary: 'ابدأ'});
+    const ans = await P.tutor(qs, {src: 'drill', label: STEP.sections[sec].n,
+      onAnswer: (q, r) => { if (q.word) { C.wordResult(q.word, r.ok); C.record(q, r.ok, r.chosen, 'drill'); } }});
     const c = ans.filter(a => a.ok).length;
     C.S().drills.push({d: C.today(), sec, c, n: qs.length}); C.save();
     await P.wait(done => { body.innerHTML = resultHTML(qs, ans, {title: STEP.sections[sec].n}); P.foot(btn('إغلاق', 'primary', 'a')); foot.querySelector('#a').onclick = done; });

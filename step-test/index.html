@@ -586,6 +586,7 @@ input[type=range]{width:100%;accent-color:var(--print)}
 .fb-row.good bdi{color:var(--good)}
 .fb-why{font-size:.92em;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.55);margin:4px 0}
 :root[data-theme=dark] .fb-why{background:rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fb-why{background:rgba(0,0,0,.2)}}
 .fb-e{font-size:.95em;line-height:1.75;margin-top:6px}
 .fb-skill{display:inline-block;font-size:.74em;font-weight:600;color:var(--ink2);background:rgba(0,0,0,.05);padding:3px 10px;border-radius:999px;margin-top:8px}
 
@@ -701,6 +702,31 @@ body:has(#dlg.on) #app,body:has(#dlg.on) #ov.on{transform:scale(.94) translateY(
 .rv summary span[dir=ltr]{text-align:left}
 .score-big>div{direction:ltr}
 .ov-body .sec-h{margin-top:24px}
+/* tutor: steps for choosing, the worked example's per-choice reasons, tappable terms */
+.how{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;gap:9px}
+.how li{counter-increment:h;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:.95em;line-height:1.7}
+.how li::before{content:counter(h);width:24px;height:24px;margin-top:2px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--print);color:var(--print-ink);font-family:var(--fig);font-weight:600;font-size:.8em}
+.how .en{direction:ltr;unicode-bidi:isolate;font-weight:550}
+.how-card{padding:14px 16px 16px;margin-bottom:16px;border-radius:var(--r);background:var(--sheet);box-shadow:0 0 0 1px var(--rule)}
+.how-card h3{margin:0 0 10px;font-size:1em;color:var(--print-ink)}
+.fb-how{margin-top:12px;padding-top:12px;border-top:1px dashed var(--rule2)}
+.fb-how>b{display:block;font-size:.82em;color:var(--print-ink);margin-bottom:8px}
+.fb-how .how li{font-size:.9em}
+.elim{display:grid;gap:2px;margin:6px 0 8px}
+.el{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;padding:7px 0}
+.el+.el{border-top:1px solid var(--rule)}
+.el-l{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-top:1px;box-shadow:inset 0 0 0 1.5px var(--rule2);color:var(--ink3)}
+.el-l svg{width:13px;height:13px}
+.el.ok .el-l{background:var(--good);color:#fff;box-shadow:none}
+.el.no .el-l{background:var(--bad);color:#fff;box-shadow:none}
+.el-b bdi{font-weight:600}
+.el.ok .el-b bdi{color:var(--good)}
+.el.no .el-b bdi{color:var(--bad)}
+.el-b small{display:block;font-size:.86em;color:var(--ink2);line-height:1.6;margin-top:2px}
+.el-b small .en{direction:ltr;unicode-bidi:isolate}
+.term{border-bottom:1.5px dotted var(--print);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.term:active{background:var(--print-soft);border-radius:4px}
+.msg .how{text-align:start;max-width:360px;margin:6px auto 0}
 
 </style>
 </head>
@@ -1894,6 +1920,492 @@ STEP.vocabExtra = [
 ];
 
 ;
+/* Every question shows four choices A–D like the real STEP.
+   D4: id -> [fourth choice, why it is wrong, {missing reasons for existing choices}].
+   FIX: word-order items rewritten as STEP-style choices, and stems made unambiguous. */
+STEP.D4 = {
+'L01-c0-0': ['I will go to work tomorrow.', '{tomorrow} غدًا، وهذا مستقبل مو عادة.'],
+'L01-c1-1': ['is live', 'لا نجمع is مع فعل عادي.'],
+'L01-p1': ['is playing', 'is للمفرد، والجملة عن عادة.'],
+'L01-p3': ['is like', 'لا نضع is قبل فعل عادي.'],
+'L01-p4': ['having', 'ينقصها فعل قبلها، و have بمعنى «يملك» ما تجي بـ ing.'],
+'L01-p7': ['flyes', 'نحذف y ونضيف ies، مو yes.'],
+'L01-p8': ['boil', 'ينقصها s، لأن {Water} مفرد.'],
+'L01-p9': ['am get', 'لا نضع am قبل فعل عادي.'],
+'L01-p10': ['is eat', 'لا نجمع is مع فعل بأصله.'],
+'L02-c0-0': ['not eat', 'ننفي بـ doesn\'t قبل الفعل، و not لحالها ما تكفي.'],
+'L02-c1-0': ['playing', 'ينقصها فعل مساعد قبلها.'],
+'L02-c3-0': ['didn\'t watching', 'بعد didn\'t الفعل بأصله بدون ing.'],
+'L02-p1': ['am not', 'لا نستخدم am not قبل فعل عادي بأصله.'],
+'L02-p2': ['don\'t come', '{don\'t} للمضارع، و{last week} ماضٍ.'],
+'L02-p4': ['cleaning', 'ينقصها فعل مساعد قبلها.'],
+'L02-p5': ['living', 'ينقصها فعل مساعد قبلها.'],
+'L02-p6': ['arriving', 'ينقصها فعل مساعد قبلها.'],
+'L02-p8': ['taken', 'التصريف الثالث يحتاج have أو had قبله.'],
+'L02-p9': ['having', 'ينقصها فعل مساعد قبلها.'],
+'L02-p10': ['making', 'ينقصها فعل مساعد قبلها.'],
+'L03-c0-0': ['Has', 'Has تجي مع التصريف الثالث (worked)، مو الفعل بأصله.'],
+'L03-c1-0': ['finding', 'بعد Did الفعل بأصله بدون ing.'],
+'L03-c2-0': ['does', 'السؤال بـ Did، فالجواب بـ did.'],
+'L03-p0': ['Is', 'Is للمفرد ومع صفة أو ing، و like فعل عادي.'],
+'L03-p1': ['Are', 'Are للجمع، و{the shop} مفرد.'],
+'L03-p2': ['Are', 'Are مع صفة أو ing، و go فعل عادي.'],
+'L03-p3': ['speaking', 'بعد Does الفعل بأصله بدون ing.'],
+'L03-p4': ['coming', 'بعد Did الفعل بأصله بدون ing.'],
+'L03-p5': ['Are they play chess?', 'Are ما تجي مع فعل بأصله.'],
+'L03-p6': ['Did you seen him?', 'seen تصريف ثالث يحتاج have، وبعد Did الفعل بأصله.'],
+'L03-p7': ['aren\'t', 'السؤال بـ Do، فالجواب بـ don\'t.'],
+'L03-p8': ['did', 'السؤال في المضارع، و did للماضي.'],
+'L04-c0-0': ['be', 'be بأصلها ما تجي بعد الفاعل في الجملة العادية.'],
+'L04-c0-1': ['He am very busy today.', 'am مع I فقط.'],
+'L04-c1-0': ['are', 'are للجمع وللمضارع.'],
+'L04-c2-0': ['are knocking', 'are للجمع، و{Someone} مفرد.'],
+'L04-c3-0': ['go', 'ينقصها s، لأن {My father} مفرد.'],
+'L04-c4-0': ['On the bus', 'يركب الباص الساعة 7 الصبح عادة، والسؤال عن الحين.'],
+'L04-p0': ['be', 'be بأصلها ما تجي بعد الفاعل؛ مع I نقول am.'],
+'L04-p1': ['was', 'was للمفرد، والفاعل شخصين.'],
+'L04-p2': ['is', 'is للمفرد وللمضارع.'],
+'L04-p3': ['Does', 'Does مع فعل عادي، و expensive صفة.'],
+'L04-p5': ['watching', 'ينقصها are.'],
+'L04-p6': ['She are writing an email.', 'are للجمع و you.'],
+'L04-p7': ['is snow', 'ينقصها ing.'],
+'L04-p8': ['study', 'ينقصها s، لأن {She} مفرد.'],
+'L04-p9': ['taking', 'ينقصها is.'],
+'L04-p10': ['understands', 's للمفرد الغائب، ومع {I} بدون s.'],
+'L04-p11': ['freeze', 'ينقصها s، لأن {Water} مفرد.'],
+'L04-p12': ['Grammar', 'يقول إن القواعد صعبة عليه، مو إنها تخصصه.'],
+'L04-p13': ['He is studying for an engineering exam.', 'يدرس الهندسة، بس الاختبار اللي يستعد له إنجليزي.'],
+'L04-p14': ['By train', 'لم يُذكر.'],
+'L04-p15': ['Buying presents for her sister', 'تشتري هدايا لأمها، وأختها معها.'],
+'L04-p16': ['Every day', 'السبت إجازة تتسوق فيها.'],
+'L05-c0-0': ['mine', 'ضمير ملكية معناه «حقي»، وما يجي بعد help.'],
+'L05-c1-0': ['I', 'ضمير فاعل يجي قبل الفعل.'],
+'L05-c2-0': ['itself', 'itself للشيء المفرد، والأطفال جمع.'],
+'L05-c3-0': ['the market', 'السوق مكان، ما يشتري.'],
+'L05-p0': ['Theirs', 'ضمير ملكية معناه «حقهم»، وقبل الفعل نحتاج ضمير فاعل.'],
+'L05-p1': ['herself', 'herself لما يكون الفاعل والمفعول نفس الشخص، وهنا أنا اللي تكلمت.'],
+'L05-p2': ['mine', 'ضمير ملكية معناه «حقي»، وهنا نحتاج فاعل.'],
+'L05-p3': ['ours', 'ضمير ملكية معناه «حقنا»، وبعد gave نحتاج ضمير مفعول.'],
+'L05-p4': ['we', 'ضمير فاعل، ومكانه قبل الفعل.'],
+'L05-p5': ['yourself', 'ضمير انعكاسي معناه «نفسك»، مو ملكية.'],
+'L05-p6': ['itself', 'معناها «نفسه»، وقبل اسم نحتاج its.'],
+'L05-p7': ['herself', 'معناها «نفسها»، وقبل اسم نحتاج her.'],
+'L05-p8': ['my', 'صفة ملكية تحتاج اسمًا بعدها.'],
+'L05-p9': ['his', 'صفة ملكية تحتاج اسمًا بعدها.'],
+'L05-p10': ['the opening', 'الافتتاح حدث، ما يحتوي عملات.'],
+'L05-p11': ['a student', 'الجملة تقول المعلمة هي اللي تشرح.'],
+'L06-c0-0': ['any', 'any مع الجمع أو غير المعدود في النفي والسؤال.'],
+'L06-c1-0': ['Some', 'some مع الجمع أو غير المعدود، و cat مفرد.'],
+'L06-c2-0': ['few', 'few للمعدود الجمع، و money غير معدود.'],
+'L06-p0': ['some', 'some ما تجي مع اسم مفرد معدود.'],
+'L06-p1': ['much', 'much لغير المعدود، و university معدود.'],
+'L06-p2': ['Some', 'some للجمع، والقمر واحد.'],
+'L06-p3': ['some', 'some ما تجي مع اسم مفرد معدود.'],
+'L06-p4': ['many', 'many للمعدود الجمع، و salt غير معدود.'],
+'L06-p5': ['I love musics.', 'music غير معدود ما ينجمع.'],
+'L06-p6': ['little', 'little لغير المعدود، و cars معدود.'],
+'L06-p7': ['advise', 'advise فعل (ينصح)، والاسم advice.'],
+'L06-p8': ['a', 'a مع المفرد المعدود، و milk غير معدود.'],
+'L06-p9': ['few', 'few للمعدود الجمع، و information غير معدود.'],
+'L06-p10': ['childrens', 'children جمع أصلًا، ما نضيف لها s.'],
+'L06-p11': ['am', 'am مع I فقط.'],
+'L07-c0-0': ['for', 'for للمدة، مو لليوم.'],
+'L07-c1-0': ['into', 'into للحركة لداخل شيء.'],
+'L07-c2-0': ['from', 'from تحتاج to بعدها، ومع have known ونقطة بداية نستخدم since.'],
+'L07-p0': ['since', 'since لنقطة بداية مع have والتصريف الثالث.'],
+'L07-p1': ['since', 'since لنقطة بداية مع have والتصريف الثالث.'],
+'L07-p2': ['since', 'since لنقطة بداية مع have والتصريف الثالث.'],
+'L07-p3': ['since', 'since لنقطة بداية مع have والتصريف الثالث.'],
+'L07-p4': ['in', '{in three years} معناها «بعد ثلاث سنوات» في المستقبل.'],
+'L07-p5': ['while', 'while يجي بعدها فاعل وفعل، مو اسم.'],
+'L07-p6': ['into', 'into للحركة لداخل مكان.'],
+'L07-p7': ['into', 'into للحركة، والحليب ثابت داخل الثلاجة.'],
+'L07-p8': ['among', 'among بين أكثر من شيئين، وهنا شيئين فقط.'],
+'L07-p9': ['to', 'to للاتجاه مع أفعال الحركة مثل go.'],
+'L07-p10': ['to', 'to للاتجاه، والتعبير الثابت {in front of}.', {on: 'التعبير الثابت {in front of}، مو on.', at: 'التعبير الثابت {in front of}، مو at.'}],
+'L08-c0-0': ['Why', 'Why للسبب.'],
+'L08-c1-0': ['Where is she live?', 'is ما تجي مع فعل بأصله؛ نحتاج does.'],
+'L08-c2-0': ['He drinks coffee always.', 'always مكانها قبل الفعل العادي، مو آخر الجملة.'],
+'L08-p0': ['Whose', 'Whose للملكية.'],
+'L08-p1': ['What', 'What للأشياء، والجواب بـ Because يعني سبب.'],
+'L08-p2': ['How old', 'How old للعمر.'],
+'L08-p3': ['How long', 'How long للمدة.'],
+'L08-p4': ['How many', 'How many للعدد مع اسم جمع.'],
+'L08-p5': ['What', 'What car تسأل عن نوع السيارة، مو صاحبها.'],
+'L08-p6': ['What did you yesterday?', 'ينقصها الفعل do.'],
+'L08-p7': ['She have a black car.', 'مع She نستخدم has.'],
+'L08-p8': ['They are usual busy.', 'نحتاج الظرف usually، مو الصفة usual.'],
+'L09-c0-0': ['are watching', 'هذا مضارع، والسياق أمس.'],
+'L09-c1-0': ['am taking', 'هذا مضارع، والجملة في الماضي.'],
+'L09-p0': ['are', 'are للمضارع، و{last night} ماضٍ.'],
+'L09-p1': ['were driving', 'were للجمع و you، ومع I نستخدم was.'],
+'L09-p2': ['arriving', 'ينقصها فعل مساعد قبلها.'],
+'L09-p3': ['are sleeping', 'هذا مضارع، والجملة في الماضي.'],
+'L09-p4': ['It were raining when we left.', 'were للجمع، و It مفرد.'],
+'L09-p5': ['So', 'So للنتيجة، ما تربط حدثين بنفس الوقت.'],
+'L09-p6': ['is playing', 'هذا مضارع، والجملة في الماضي.'],
+'L09-p7': ['was having', 'was للمفرد، و They جمع.'],
+'L10-c0-0': ['has finishing', 'بعد has نحتاج التصريف الثالث، مو ing.'],
+'L10-c1-0': ['last week', 'وقت محدد في الماضي، ما يجي مع have.'],
+'L10-c2-0': ['go', 'هذا مضارع، و{in 2019} ماضٍ.'],
+'L10-p0': ['has worked', 'has للمفرد، و They جمع.'],
+'L10-p1': ['losed', 'lose فعل شاذ، تصريفه الثالث lost.'],
+'L10-p2': ['seeing', 'بعد have نحتاج التصريف الثالث، مو ing.'],
+'L10-p3': ['arriving', 'بعد has نحتاج التصريف الثالث.'],
+'L10-p4': ['during', 'during قبل اسم، مو جملة.'],
+'L10-p5': ['just', 'just في الإثبات بمعنى «للتو»، وتجي قبل التصريف الثالث.'],
+'L10-p6': ['have visit', 'بعد have نحتاج التصريف الثالث، ومع {last weekend} الماضي البسيط.'],
+'L10-p7': ['Have / ride', 'بعد have نحتاج التصريف الثالث ridden.'],
+'L10-p8': ['has start', 'تركيب خاطئ، ومع ago نستخدم الماضي البسيط.'],
+'L10-p9': ['did', 'did ما تجي قبل cut هنا، و just تجي مع have.'],
+'L11-c0-0': ['calling', 'بعد will الفعل بأصله.'],
+'L11-c1-0': ['go to', 'تركيب خاطئ؛ الخطة نقول فيها am going to.'],
+'L11-p0': ['am', 'am ما تجي قبل فعل بأصله.'],
+'L11-p1': ['are going', 'ينقصها to.'],
+'L11-p2': ['not', 'not لحالها ما تكفي؛ الوعد نقول فيه won\'t.'],
+'L11-p3': ['He will coming later.', 'بعد will الفعل بأصله بدون ing.'],
+'L11-p4': ['is going', 'ينقصها to.'],
+'L11-p5': ['will being', 'بعد will الفعل بأصله be.'],
+'L11-p6': ['Does', 'Does للعادة، مو للطلب.'],
+'L12-c0-0': ['wearing', 'بعد must الفعل بأصله.'],
+'L12-c1-0': ['couldn\'t', 'couldn\'t للماضي، معناها «ما قدر».'],
+'L12-p0': ['should to', 'لا to بعد should.'],
+'L12-p1': ['must', 'must للإلزام، مو للقدرة.'],
+'L12-p2': ['can', 'can تعني يقدرون، والمقصود ممنوع.'],
+'L12-p3': ['is can', 'can ما يجي قبلها is.'],
+'L12-p4': ['Do', 'Do ما تستخدم لطلب الإذن.'],
+'L12-p5': ['must to', 'لا to بعد must.'],
+'L12-p6': ['have', 'ينقصها to.'],
+'L12-p7': ['Can he to drive?', 'لا to بعد can.'],
+'L13-c0-0': ['most difficult', 'most للتفضيل مع the.'],
+'L13-c1-0': ['good', 'بعد the نحتاج صيغة التفضيل.'],
+'L13-c2-0': ['more strong', 'لا more بين as و as.'],
+'L13-p0': ['more fast', '{fast} قصيرة فتأخذ er.'],
+'L13-p1': ['bad', 'بعد the نحتاج صيغة التفضيل.'],
+'L13-p2': ['hottest', 'est للتفضيل مع the، والجملة مقارنة مع than.'],
+'L13-p3': ['intelligent', 'بعد the هنا نحتاج صيغة التفضيل most.'],
+'L13-p4': ['humider', '{humid} من مقطعين، فتأخذ more.'],
+'L13-p5': ['old', 'than تحتاج صيغة المقارنة.'],
+'L13-p6': ['very', 'very ما تجي مع صيغة المقارنة؛ نقول much easier.'],
+'L13-p7': ['more fast', 'لا more بين as و as.'],
+'L14-c0-0': ['is writing', 'الرسالة ما تكتب، نحتاج مبني للمجهول.'],
+'L14-c1-0': ['will builds', 'بعد will الفعل بأصله، والمستشفى ما يبني.'],
+'L14-p0': ['is speaking', 'اللغة ما تتكلم.'],
+'L14-p1': ['are cleaning', 'النوافذ ما تنظّف؛ نحتاج are cleaned.'],
+'L14-p2': ['is stolen', 'هذا مضارع، و{last night} ماضٍ.'],
+'L14-p3': ['was', 'بعد have ما تجي was.'],
+'L14-p4': ['was design', 'نحتاج التصريف الثالث designed.'],
+'L14-p5': ['been finished', 'بعد must نحتاج be، مو been.'],
+'L14-p6': ['The mosque was build in 1950.', 'نحتاج التصريف الثالث built.'],
+'L14-p7': ['is exported', 'is للمفرد، و dates جمع.'],
+'L15-c0-0': ['leave', 'ينقصها s، لأن she مفرد.'],
+'L15-c1-0': ['would be', 'would ما تجي بعد if.'],
+'L15-p0': ['gets', '{you} ما تأخذ s.'],
+'L15-p1': ['rain', 'ينقصها s، لأن it مفرد.'],
+'L15-p2': ['would to', 'لا to بعد would.'],
+'L15-p3': ['be', 'be بأصلها ما تجي هنا؛ في الخيال نقول were.'],
+'L15-p4': ['would have go', 'بعد would have نحتاج التصريف الثالث gone.'],
+'L15-p5': ['would have', 'would ما تجي بعد if.'],
+'L15-p6': ['So', 'So للنتيجة، ما تجي أول الشرط.'],
+'L15-p7': ['because', 'المعنى يصير «بتفشل لأنك تذاكر».'],
+'L16-c0-0': ['although', 'although تحتاج جملة بفعل، والمعنى ما فيه تضاد.'],
+'L16-c1-0': ['So', 'So للنتيجة، والمعنى تضاد.'],
+'L16-p0': ['because', 'because تجي قبل السبب، مو النتيجة.'],
+'L16-p1': ['Despite of', 'نقول despite بدون of.'],
+'L16-p2': ['therefore', 'therefore للنتيجة.'],
+'L16-p3': ['because', 'because للسبب، والسندويتش نتيجة.'],
+'L16-p4': ['Although', 'Although تحتاج جملة بعدها، ما تجي لحالها مع فاصلة.'],
+'L16-p5': ['to be', 'بعد in spite of اسم أو ing.'],
+'L16-p6': ['because', 'because للسبب.'],
+'L16-p7': ['Therefore', 'ليست نتيجة.'],
+'L17-c0-0': ['where', 'where للمكان.'],
+'L17-c1-0': ['whose', 'whose للملكية.'],
+'L17-p0': ['whose', 'whose للملكية وتحتاج اسمًا بعدها.'],
+'L17-p1': ['that', 'that ما تدل على الملكية.'],
+'L17-p2': ['who', 'who للإنسان.'],
+'L17-p3': ['where', 'where للمكان.'],
+'L17-p4': ['who', 'who للإنسان.'],
+'L17-p5': ['where', 'where للمكان.'],
+'L17-p6': ['whose', 'whose للملكية وتحتاج اسمًا بعدها.'],
+'L18-c0-0': ['listened', 'بعد enjoy نحتاج ing، مو الماضي.'],
+'L18-c1-0': ['to buying', 'بعد to الفعل بأصله.'],
+'L18-p0': ['to talking', 'avoid يتبعه ing بدون to.'],
+'L18-p1': ['to having', 'بعد to الفعل بأصله.'],
+'L18-p2': ['on learning', 'interested تأخذ in، مو on.'],
+'L18-p3': ['not be', 'ينقصها to.'],
+'L18-p4': ['To swimming', 'بعد to الفعل بأصله، والفاعل هنا نستخدم له ing.'],
+'L18-p5': ['be hearing', 'تركيب خاطئ؛ to هنا حرف جر وبعدها ing.'],
+'L18-p6': ['buy', 'ينقصها to.'],
+'L19-c0-0': ['had leave', 'بعد had نحتاج التصريف الثالث left.'],
+'L19-c1-0': ['be', 'be بأصلها ما تجي بعد الفاعل هنا.'],
+'L19-p0': ['had lose', 'بعد had نحتاج التصريف الثالث lost.'],
+'L19-p1': ['had eat', 'بعد had نحتاج التصريف الثالث eaten.'],
+'L19-p2': ['had saw', 'بعد had نحتاج التصريف الثالث seen.'],
+'L19-p3': ['liking', 'ينقصها فعل، والصحيح likes.'],
+'L19-p4': ['be', 'be بأصلها ما تجي هنا.'],
+'L19-p5': ['is being', 'is للمفرد، والفاعل {The boxes} جمع.'],
+'L19-p6': ['be', 'be بأصلها ما تجي هنا.'],
+'L19-p7': ['am', 'am مع I فقط.'],
+'L20-c0-0': ['boring', 'الممل ما يعني إنه يحتاج ثلاثة أيام.'],
+'L20-c1-0': ['talkative', 'هذي صفة أخته، و{Unlike} تعني عكسها.'],
+'L20-p0': ['old', 'كبير السن مذكورة قبل، و«بالكاد يمشي» تعني ضعيف.'],
+'L20-p1': ['relaxed', 'الاستلقاء بعد سباق طويل يدل على التعب، مو الاسترخاء.'],
+'L20-p2': ['expensive', 'الدليل عن العمر، مو السعر.'],
+'L20-p3': ['required', 'عكس المعنى تقريبًا.'],
+'L20-p4': ['loud', 'الضحك هو اللي كان عالي، والكلمة تصف الفيلم.'],
+'L20-p5': ['expensive', 'الدليل إنه قليل ويخزنونه، مو إنه غالي.'],
+'L20-p6': ['ready', 'عكس المعنى.'],
+'L20-p7': ['finish', '{until next week} يعني بيصير لاحقًا، مو ينتهي.'],
+'L21-c0-0': ['pay', 'pay يدفع، و purchase يشتري.'],
+'L21-c1-0': ['importantness', 'ما فيه كلمة importantness.'],
+'L21-p0': ['insist', 'insist يصر.', {stop: 'stop يوقف.', ask: 'ask يسأل.'}],
+'L21-p1': ['improve', 'improve يحسّن.'],
+'L21-p2': ['keep', 'keep يحتفظ.'],
+'L21-p3': ['traditional', 'traditional تقليدي، قريب من القديم.'],
+'L21-p4': ['request', 'request يطلب، و require يحتاج.', {refuse: 'refuse يرفض.', repeat: 'repeat يكرر.'}],
+'L21-p5': ['cared', 'صيغة ماضي، والمكان يحتاج ظرف.'],
+'L21-p6': ['constructed', 'فعل ماضي، وبعد The نحتاج اسم.'],
+'L21-p7': ['inpossible', 'البادئة الصحيحة im.'],
+'L21-p8': ['helpfully', 'ظرف يصف فعلًا، وقبل person نحتاج صفة.'],
+'L21-p9': ['damages', 'لا s بعد can.'],
+'L22-c0-0': ['the recommendation', 'الكلام عن الكتاب، مو التوصية.'],
+'L22-c1-0': ['the other team', 'ما ذُكر.'],
+'L22-p0': ['finished the project', 'ما ذُكر إنهم خلصوا المشروع.'],
+'L22-p1': ['the price of cars', 'اللي يرخص الكهرباء، مو السيارات.'],
+'L22-p2': ['be', 'be بأصلها ما تجي هنا.'],
+'L22-p3': ['is being', 'is للمفرد، والفاعل جمع.'],
+'L22-p4': ['The road was new.', 'ما ذُكر.'],
+'L22-p5': ['the ministry built the dam', 'ما ذُكر.'],
+'L23-c0-0': ['Why coffee is bad for health', 'لم يُذكر.'],
+'L23-c1-0': ['Makkah', 'انتشرت لها من اليمن بعدين.'],
+'L23-p0': ['16th century', 'لم يُذكر.'],
+'L23-p1': ['Places to grow coffee', 'لم يُذكر.'],
+'L23-p2': ['The brain stops working at night.', 'عكس النص.'],
+'L23-p3': ['6 hours', 'لم يُذكر.'],
+'L23-p4': ['It forgets the day.', 'عكس النص.'],
+'L23-p5': ['How Adults Sleep', 'تفصيلة.'],
+'L24-c0-0': ['charged a lot for bags', 'عكس الاستنتاج.'],
+'L24-c1-0': ['compare two cities', 'لا دليل.'],
+'L24-p0': ['Why Shops Closed', 'لم يُذكر.'],
+'L24-p1': ['100%', 'لم يُذكر.', {'20%': 'لم يُذكر.', '50%': 'لم يُذكر.'}],
+'L24-p2': ['customers in other cities', 'لا دليل.'],
+'L24-p3': ['carry', 'معنى آخر لا يناسب السياق.'],
+'L24-p4': ['prefers working in an office', 'لا دليل.'],
+'L24-p5': ['fewer offices', 'هذه ميزة للشركات.'],
+'L24-p6': ['office', 'الكلام عن الطريق للعمل، مو المكتب نفسه.', {computer: 'لا علاقة.', salary: 'لا علاقة.'}],
+'L24-p7': ['family life', 'ذُكرت بعدين كمشكلة.', {'the office': 'الحديث عن العمل من البيت.', time: 'الوقت هو اللي ينحفظ، مو اللي يوفّر.'}],
+'L24-p8': ['To show companies spend money', 'لا دليل.'],
+'L26-c0-0': ['5:30', 'هذا وقت نهاية محاضرتها، مو موعد اللقاء.'],
+'L26-c1-0': ['At a hospital', 'معها وصفة من الطبيب، بس الحين تصرفها عند الصيدلي.'],
+'L26-p0': ['50 riyals', 'هذا مقدار الخصم، مو السعر.'],
+'L26-p1': ['Asking for a discount', 'الخصم موجود أصلًا، ما طلبته.'],
+'L26-p2': ['Extra large', 'لم يُذكر.', {Small: 'لم يُذكر.'}],
+'L26-p3': ['Two classmates', 'يكلمها بـ Ms. Adams ويطلب منها مهلة، فهي المعلمة.'],
+'L26-p4': ['He was traveling.', 'لم يُذكر.'],
+'L26-p5': ['In two days', '«يومين» مدة مرضه، مو الموعد الجديد.', {Today: 'قالت tomorrow.'}],
+'L26-p6': ['A gate change', 'البوابة 12 ذُكرت للانتظار، ما تغيّرت.'],
+'L26-p7': ['A busy airport', 'لم يُذكر.'],
+'L27-c1-0': ['Although it was late, but we continued.', 'ما نجمع although و but في جملة وحدة.'],
+'L27-p5': ['The letter was write by Ali.', 'نحتاج التصريف الثالث written.'],
+'L27-p6': ['I seen him yesterday.', 'seen تحتاج have، ومع yesterday نستخدم saw.'],
+'L27-p7': ['2-1-3', '{Then it grew} تجي قبل الوضع الحالي، مو بعده.'],
+'L27-p8': ['2-1-3', 'Finally لازم تكون آخر شي.'],
+'L28-c0-0': ['Go back and start the section again', 'تضيّع وقت أكثر.'],
+'L28-c1-0': ['An option that answers the question directly', 'هذا غالبًا صحيح.'],
+'L28-p0': ['Choose the longest option', 'الطول ما يدل على الصحيح.'],
+'L28-p1': ['Only if you have extra time', 'الأسئلة تحدد اللي تدور عليه، فاقرأها أول.', {Never: 'بدون الأسئلة ما تعرف وش تدور عليه.'}],
+'L28-p2': ['you should choose the first one', 'ما فيه قاعدة كذا.'],
+'L28-p3': ['Ask to hear the audio again', 'المقطع ما يتكرر في الاختبار.'],
+'L28-p5': ['Ahmed bought a new coat', 'لا دليل.'],
+'CA-13': ['1-3-2', 'As a result ما تبدأ الفقرة.']
+};
+STEP.FIX = {
+'L01-p11': {q: 'Choose the correctly ordered sentence.', o: ['My brother drinks milk every day.', 'My brother every day drinks milk.', 'Drinks my brother milk every day.', 'My brother milk drinks every day.'], a: 0, e: 'الترتيب: الفاعل ← الفعل (مع s) ← المفعول ← الزمن.', w: ['', 'الزمن {every day} مكانه آخر الجملة.', 'الفعل ما يجي قبل الفاعل في الجملة الخبرية.', 'المفعول {milk} يجي بعد الفعل، مو قبله.']},
+'L01-p12': {q: 'Choose the correctly ordered sentence.', o: ['We visit our grandmother every Friday.', 'We every Friday visit our grandmother.', 'Visit we our grandmother every Friday.', 'We our grandmother visit every Friday.'], a: 0, e: 'الترتيب: الفاعل ← الفعل ← المفعول ← الزمن.', w: ['', 'الزمن {every Friday} مكانه آخر الجملة.', 'الفعل ما يجي قبل الفاعل في الجملة الخبرية.', 'المفعول يجي بعد الفعل، مو قبله.']},
+'L02-p11': {q: 'Choose the correct sentence.', o: ['He didn\'t go to work yesterday.', 'He didn\'t went to work yesterday.', 'He not go to work yesterday.', 'He didn\'t go yesterday to work.'], a: 0, e: '{didn\'t} + الفعل بأصله، والزمن في آخر الجملة.', w: ['', 'بعد didn\'t الفعل بأصله، مو بالماضي.', 'النفي يحتاج didn\'t، و not لحالها ما تكفي.', 'المكان {to work} يجي قبل الزمن {yesterday}.']},
+'L03-p9': {q: 'Choose the correct question.', o: ['Does your father work in Riyadh?', 'Does your father works in Riyadh?', 'Your father does work in Riyadh?', 'Do your father work in Riyadh?'], a: 0, e: '{Does} + الفاعل + الفعل بأصله + بقية الجملة.', w: ['', 'بعد Does الفعل بأصله بدون s.', 'في السؤال Does تجي أول الجملة.', '{your father} = he، فنستخدم Does.']},
+'L03-p10': {q: 'Choose the correct question.', o: ['Did you call your mother yesterday?', 'Did you called your mother yesterday?', 'You did call your mother yesterday?', 'Do you call your mother yesterday?'], a: 0, e: '{Did} + الفاعل + الفعل بأصله.', w: ['', 'بعد Did الفعل بأصله.', 'في السؤال Did تجي أول الجملة.', '{yesterday} ماضٍ، فنسأل بـ Did.']},
+'L08-p9': {q: 'Choose the correct question.', o: ['Why do you study English?', 'Why you study English?', 'Why do you studying English?', 'Why does you study English?'], a: 0, e: 'WH + {do} + الفاعل + الفعل بأصله.', w: ['', 'السؤال يحتاج do قبل الفاعل.', 'بعد do الفعل بأصله بدون ing.', '{you} تأخذ do، مو does.']},
+'L08-p10': {q: 'Choose the correct sentence.', o: ['She always arrives early.', 'She arrives always early.', 'She always arrive early.', 'She early always arrives.'], a: 0, e: 'الظرف {always} قبل الفعل العادي، و{She} تحتاج s.', w: ['', '{always} مكانها قبل الفعل العادي.', '{She} تحتاج s: arrives.', '{early} مكانها بعد الفعل.']},
+'L09-c0-0': {q: 'This time yesterday, we ___ a film.'},
+'L10-p0': {q: 'They ___ in this company for ten years, and they still work here.'}
+};
+/* missing reasons for wrong choices: id -> {choice: why} */
+STEP.WHY = {
+'B1-1': {'50,000 km²': 'رقم مختلف عن النص.', '6,500 km²': 'رقم مختلف عن النص.', '65,000 km²': 'ينقصه صفر؛ النص يقول 650,000.'},
+'B1-3': {parts: 'which تجي بعد camels مباشرة وتوصفها.', periods: 'الفترات ما تعيش بدون شرب.'},
+'B3-0': {'About half': 'النص يقول الثلث.', 'Almost all': 'مبالغة؛ النص يقول الثلث.', 'Very little': 'عكس النص.'},
+'B3-1': {moved: 'ما يناسب السياق.', 'changed colour': 'ما يناسب السياق.'},
+'B3-3': {'insects in general': 'الكلام عن نحل العسل تحديدًا.', people: 'الناس ما ينتجون العسل.'},
+'B4-2': {refusing: 'عكس المعنى تقريبًا.', writing: 'لا علاقة.', forgetting: 'لا علاقة.'},
+'B5-1': {'27 litres': 'رقم مختلف عن النص.', '270 litres': 'ينقصه صفر؛ النص يقول 2,700.', '27,000 litres': 'زيادة صفر؛ النص يقول 2,700.'},
+'B5-4': {'the customer': 'الزبون ما له تكلفة خفية هنا.', 'the store': 'الكلام عن الموضة السريعة نفسها.', 'the style': 'الكلام عن الموضة السريعة نفسها.'},
+'B6-0': {'About ten days': 'لم يُذكر.'},
+'B6-2': {cost: 'السياق عن نقص الماء، مو سعره.', quality: 'السياق عن نقص الماء، مو جودته.'},
+'B6-4': {'the war': 'الحرب ما تنهاجم؛ السكة هي اللي هوجمت.', 'the station': 'الكلام عن السكة كلها.', 'the museum': 'المتحف ذُكر بعدين.'},
+'B7-2': {worried: 'السياق عن الانتباه، مو القلق.', bored: 'عكس المعنى تقريبًا.'},
+'B8-1': {Drivers: 'لم يُذكر.', 'Shop owners': 'لم يُذكر.'},
+'B8-2': {young: 'عكس المعنى.', rich: 'لا علاقة.', new: 'لا علاقة.'},
+'B8-3': {'On King Street': 'الشارع مكان الزحمة، مو المقترح.', 'Under the school': 'لم يُذكر.'},
+'BL1-0': {'Number 4': 'الرقم 14، مو 4.', 'Number 40': '14 مو 40؛ انتبه لـ fourteen و forty.'},
+'BL1-1': {'Every 10 minutes': 'لم يُذكر.', 'Every hour': 'لم يُذكر.'},
+'BL1-2': {'In a classroom': 'الكلام عن باص ومحطة.', 'In a shop': 'الكلام عن باص ومحطة.', 'At the airport': 'لم يُذكر مطار.'},
+'BL2-0': {'To order food': 'تحجز طاولة، ما تطلب أكل.', 'To complain': 'ما فيه شكوى.', 'To ask for a job': 'لم يُذكر.'},
+'BL2-1': {'7:30': 'لم يُذكر.'},
+'BL2-2': {Two: 'لم يُذكر.', Three: 'لم يُذكر.'},
+'BL3-0': {'Oil production': 'لم يُذكر.', 'Weather forecasts': 'لم يُذكر.', 'Electric cars': 'لم يُذكر.'},
+'BL3-1': {'At any time': 'قال خلوا أسئلتكم للنهاية.', 'Before the lecture': 'لم يُذكر.', 'By email': 'لم يُذكر.'},
+'BL3-2': {'A pilot': 'لا كلمات عن الطيران.', 'A shop assistant': 'لا بيع ولا شراء.', 'A doctor': 'لا كلمات طبية.'},
+'BL4-0': {Photos: 'لم يُذكر.', 'The meeting time': 'الموعد معروف، ما يحتاج يضيفه.', 'His name': 'لم يُذكر.'},
+'BL4-1': {Tomorrow: 'لم يُذكر.', 'Last month': 'هذا ماضٍ.'},
+'BL4-2': {'Teacher and student': 'الكلام عن تقرير واجتماع عمل.', 'Doctor and patient': 'لا كلمات طبية.', 'Customer and waiter': 'لا طلب أكل.'},
+'BL5-0': {'100 riyals': 'لم يُذكر.', '200 riyals': 'لم يُذكر.', '3,000 riyals': 'زيادة صفر؛ قال three hundred.'},
+'BL5-1': {'At noon': 'لم يُذكر.', 'On weekends only': 'قال المساء فقط.'},
+'BL5-2': {'It is not allowed.': 'عكس الكلام؛ الدفع السنوي متاح.', 'It includes free food.': 'لم يُذكر.'},
+'BL6-0': {'The headphones are too expensive.': 'ما اشتكت من السعر.', 'The shop is closed.': 'هي تكلم الموظف في المحل.'},
+'BL6-1': {'Her money back': 'اختارت سماعة جديدة.', 'A different product': 'طلبت نفس السماعة.', Nothing: 'اختارت سماعة جديدة.'},
+'BL6-2': {Today: 'قالت أمس.', 'Last week': 'قالت أمس.', 'Last month': 'قالت أمس.'},
+'BL7-0': {'It is closed': 'يفتح الجمعة الساعة 4.'},
+'BL7-2': {'Every 30 minutes': 'لم يُذكر.', 'Twice a day': 'لم يُذكر.', 'Only on Fridays': 'لم يُذكر.'},
+'G-0': {works: 'هذا مضارع، والجملة عن المستقبل.'},
+'G-1': {leaving: 'بعد believed نحتاج to + فعل.', left: 'بعد believed نحتاج to + فعل.'},
+'G-5': {are: 'Neither of يعامل كمفرد في الأسلوب الرسمي.', were: 'جمع وماضٍ.', have: 'نحتاج فعل يكون قبل الصفة correct.'},
+'G-6': {got: 'بعد be used to نحتاج ing.', gets: 'بعد be used to نحتاج ing.'},
+'G-7': {good: 'التركيب يحتاج صيغة المقارنة.', best: 'التركيب يحتاج صيغة المقارنة، مو التفضيل.', 'more good': 'good شاذة؛ مقارنتها better.'},
+'G-8': {can: 'can have ما تعطي معنى اللوم.', will: 'will have للمستقبل، والكلام عن الماضي.'},
+'G-9': {'already started': 'الفيلم بدأ قبل وصولي، فنحتاج had.', 'has already started': 'has للمضارع التام، والجملة في الماضي.', 'already starts': 'هذا مضارع، والجملة في الماضي.'},
+'G-10': {discussed: 'ينقصها is being، و at the moment تعني الآن.', 'has discussed': 'القانون ما يناقش؛ نحتاج مبني للمجهول.'},
+'G-11': {However: 'However ما تجي قبل اسم أو ing بهالشكل.', Because: 'المعنى تضاد، مو سبب.'},
+'G-12': {it: 'ضمير، مو ملكية.'},
+'G-14': {'does the station': 'تركيب خاطئ.', 'is station': 'ينقصها the والترتيب خطأ.'},
+'G-15': {'will lie': 'This time tomorrow تحتاج المستمر.', lie: 'هذا مضارع.', 'am lie': 'تركيب خاطئ.'},
+'G-16': {a: 'التفضيل best يحتاج the.', an: 'التفضيل best يحتاج the.', '—': 'التفضيل best يحتاج the.'},
+'G-17': {in: 'التعبير الثابت good at.', on: 'التعبير الثابت good at.', for: 'good for تعني «مفيد لـ».'},
+'G-18': {'to complain': 'بعد It\'s no use نحتاج ing.', complain: 'بعد It\'s no use نحتاج ing.', complained: 'بعد It\'s no use نحتاج ing.'},
+'G-19': {have: 'بعد I wish للحاضر نستخدم الماضي.', 'will have': 'will ما تجي بعد I wish هنا.', having: 'ينقصها فعل.'},
+'CA-10': {'Neither Ali nor his brothers was at home.': 'نطابق الأقرب brothers، فنقول were.', 'Neither Ali nor his brothers is at home.': 'نطابق الأقرب brothers، والجملة ماضٍ.'},
+'CA-12': {'She suggested to go to the beach.': 'suggest ما يأخذ to.', 'She suggested go to the beach.': 'بعد suggest نحتاج ing.', 'She suggested goes to the beach.': 'بعد suggest نحتاج ing.'},
+'CA-14': {'Hardly I had arrived when it started to rain.': 'بعد Hardly في البداية نقدّم had قبل الفاعل.', 'Hardly I arrived when it started to rain.': 'نحتاج had مقدّمة: Hardly had I arrived.'},
+'PL-0': {work: 'ينقصها s.', working: 'ينقصها is.', worked: 'الجملة عن عمله الحالي.'},
+'PL-1': {watchs: 'ch تأخذ es.', watch: 'ينقصها es.', watching: 'ينقصها is.'},
+'PL-2': {has: 'has للمفرد الغائب.', having: 'ينقصها فعل.', 'are have': 'ما نجمع are مع فعل بأصله.'},
+'PL-3': {'don\'t': 'don\'t ما تجي مع He.', 'isn\'t': 'isn\'t ما تجي قبل فعل عادي.', not: 'not لحالها ما تكفي.'},
+'PL-4': {watched: 'بعد didn\'t الفعل بأصله.', watches: 'بعد didn\'t الفعل بأصله.', watching: 'بعد didn\'t الفعل بأصله.'},
+'PL-5': {buyed: 'buy فعل شاذ.', buy: 'هذا مضارع.', buys: 'هذا مضارع.'},
+'PL-6': {visits: 'هذا مضارع.', visit: 'هذا مضارع.', 'is visiting': 'هذا مضارع مستمر.'},
+'PL-7': {Do: 'Do ما تجي مع she.', Is: 'Is ما تجي مع فعل عادي بأصله.', 'Did she': 'she مكررة.'},
+'PL-8': {sent: 'بعد Did الفعل بأصله.', sends: 'بعد Did الفعل بأصله.', sending: 'بعد Did الفعل بأصله.'},
+'PL-9': {Do: 'last summer ماضٍ.', Does: 'last summer ماضٍ، و they ما تأخذ Does.', Were: 'Were ما تجي مع فعل عادي بأصله.'},
+'PL-10': {is: 'is للمفرد.', am: 'am مع I فقط.', be: 'be بأصلها ما تجي هنا.'},
+'PL-11': {sleeps: 'Look! تعني الآن.', sleeping: 'ينقصها is.', sleep: 'Look! تعني الآن، والفاعل مفرد.'},
+'PL-12': {'Taking the bus': 'يركب الباص الصبح عادة، مو الحين.', 'Teaching English': 'هو طالب، مو معلم.', Sleeping: 'لم يُذكر.'}
+};
+
+;
+/* Tutor content: how to pick the answer for each skill (steps split by |),
+   short section strategies, and plain meanings for grammar terms. */
+STEP.HOW = {
+  'ps-s': 'شف الفاعل قبل الفراغ.|هو، هي، أو شي واحد؟ أضف s للفعل.|أنا، أنت، نحن، هم؟ الفعل بدون s.',
+  'ps-use': 'دوّر كلمة وقت: {every day}، {usually}، {always}.|عادة أو حقيقة ثابتة ← مضارع بسيط.|{now} أو {Look!} ← مستمر، و{yesterday} ← ماضٍ.',
+  'neg': 'حدد الزمن: مضارع أو ماضٍ؟|مضارع: {don\'t} مع I/you/we/they، و{doesn\'t} مع he/she/it.|ماضٍ: {didn\'t} مع الكل، والفعل بعدها بأصله دايم.',
+  'past': 'دوّر كلمة ماضٍ: {yesterday}، {ago}، {last}.|الفعل المنتظم ياخذ {ed}.|استبعد أي خيار مضارع أو يحتاج have.',
+  'past-irr': 'كلمة ماضٍ ← نبي التصريف الثاني.|الفعل الشاذ ما ياخذ ed: {went}، {took}، {made}.|استبعد التصريف الثالث مثل {gone} لأنه يحتاج have.',
+  'q-do': 'شف الزمن: ماضٍ؟ {Did} مع الكل.|مضارع: {Does} مع he/she/it، و{Do} مع البقية.|بعد Do/Does/Did الفعل بأصله بدون s أو ed.',
+  'be': 'شف الفاعل: I ← {am}، مفرد ← {is}، جمع و you ← {are}.|ماضٍ: {was} للمفرد و I، و{were} للجمع و you.|الجملة بدون فعل؟ لازم نحط فعل يكون.',
+  'pcont': 'دوّر {now}، {Look!}، {Listen!}، {at the moment}.|التركيب: am/is/are + فعل ing.|استبعد الخيار الناقص: ing لحاله، أو is مع الفعل بأصله.',
+  'ps-vs-pc': 'كلمة عادة مثل {usually} ← مضارع بسيط.|كلمة الحين مثل {now} ← مستمر.|أفعال الحالة مثل {know}، {like}، {understand} ما تجي بـ ing.',
+  'pron-subj': 'شف مكان الفراغ.|قبل الفعل ← ضمير فاعل: {I, he, she, we, they}.|بعد الفعل أو حرف الجر ← ضمير مفعول: {me, him, her, us, them}.',
+  'pron-poss': 'شف وش بعد الفراغ.|بعده اسم ← صفة ملكية: {my, his, her, our, their, its}.|ما بعده اسم ← ضمير ملكية: {mine, yours, hers, ours, theirs}.',
+  'pron-refl': 'هل الفاعل سوّى الشي لنفسه؟|اختار اللي ينتهي بـ {self} للمفرد و{selves} للجمع.|طابقه مع الفاعل: I ← {myself}، they ← {themselves}.',
+  'art': 'اسمع أول صوت في الكلمة: حرف علة ← {an}، صوت ساكن ← {a}.|الحكم على الصوت مو الحرف: {an hour}، {a university}.|الشي معروف أو وحيد ← {the}.',
+  'count': 'هل الاسم ينعد؟ {car} ينعد، {money} ما ينعد.|معدود جمع ← {many} و{few}.|غير معدود ← {much} و{little}، وما ياخذ a ولا s.',
+  'prep-time': 'وش نوع الوقت؟|ساعة ← {at}، يوم أو تاريخ ← {on}، شهر أو سنة أو فصل ← {in}.|مدة ← {for}، ونقطة بداية ← {since}.',
+  'prep-place': 'تخيّل المكان.|داخل ← {in}، على سطح ← {on}، عند نقطة ← {at}.|احفظ التعابير الثابتة مثل {in front of}.',
+  'wh': 'اقرأ الجواب أول.|شخص ← {Who}، مكان ← {Where}، وقت ← {When}، سبب ← {Why}.|عدد ← {How many}، سعر ← {How much}، تكرار ← {How often}.',
+  'order': 'الترتيب: فاعل ← فعل ← مفعول ← مكان ← زمن.|{always} وأخواتها قبل الفعل العادي وبعد am/is/are.|في السؤال: الفعل المساعد قبل الفاعل.',
+  'pastc': 'وقت محدد في الماضي أو {while} ← was/were + ing.|{was} مع I والمفرد، و{were} مع الجمع و you.|الحدث القصير اللي قطع الطويل ← ماضٍ بسيط.',
+  'pp': 'دوّر have/has أو {ever}، {already}، {yet}، {since}، {for}.|التركيب: have/has + التصريف الثالث.|{has} مع he/she/it، و{have} مع البقية.',
+  'pp-vs-past': 'وقت محدد منتهي مثل {yesterday} أو {ago} ← ماضٍ بسيط.|بدون وقت محدد، أو مع {ever} و{just} ← have + التصريف الثالث.|{have went} خطأ دايم.',
+  'fut': 'خطة مسبقة أو دليل قدامك ← {going to}.|قرار لحظي أو وعد أو توقع ← {will}.|بعد will الفعل بأصله، و going to يحتاج am/is/are.',
+  'modal': 'حدد المعنى: قدرة {can}، نصيحة {should}، إلزام {must}، احتمال {might}.|بعدها الفعل بأصله بدون to وبدون s.|{mustn\'t} = ممنوع، و{don\'t have to} = مو لازم.',
+  'comp': '{than} ← صيغة مقارنة: er أو more.|the + مقارنة مع الكل ← تفضيل: est أو most.|{as ... as} ← الصفة بأصلها.',
+  'passive': 'هل الفاعل يقدر يسوي الفعل بنفسه؟ الرسالة ما تكتب نفسها.|لا ← مبني للمجهول: be + التصريف الثالث.|غيّر be حسب الزمن: is/are، was/were، will be.',
+  'cond': 'شف الفعل في الجزء الثاني.|{will} ← if + مضارع.|{would} ← if + ماضٍ، و{would have} ← if + had + التصريف الثالث.',
+  'conj': 'حدد العلاقة: سبب، نتيجة، تضاد، إضافة.|سبب {because}، نتيجة {so}، تضاد {although}، إضافة {in addition}.|بعدها جملة ← {although}، بعدها اسم ← {despite}.',
+  'rel': 'شف الاسم اللي قبل الفراغ.|إنسان ← {who}، شيء ← {which/that}، مكان ← {where}، وقت ← {when}.|بعده شي يملكه ← {whose}.',
+  'ger-inf': 'شف الفعل اللي قبل الفراغ.|{enjoy}، {avoid}، {finish} ← ing. و{decide}، {want}، {need} ← to + فعل.|بعد حرف جر ← ing.',
+  'pastp': 'فيه حدثين في الماضي؟|الأسبق منهم ← had + التصريف الثالث.|اللي صار بعده ← ماضٍ بسيط.',
+  'sva': 'دوّر الفاعل الحقيقي، وتجاهل اللي بعد {of} أو {who}.|مفرد ← is/was أو فعل بـ s، جمع ← are/were.|{everyone}، {news}، {one of} ← مفرد.',
+  'v-context': 'ما تحتاج تعرف الكلمة.|دوّر الدليل في باقي الجملة: {because}، {so}، {unlike}.|جرّب كل خيار مكان الكلمة، واختار اللي يخلي الجملة منطقية.',
+  'v-syn': 'حدد: المطلوب مرادف ولا عكس؟|ترجم الكلمة بكلمة وحدة.|استبعد الخيار البعيد أو اللي عكس المطلوب.',
+  'v-form': 'شف مكان الفراغ.|قبل اسم ← صفة، يصف طريقة الفعل ← ظرف ly.|بعد {the} أو قبل {of} ← اسم، وبعد can/will ← فعل بأصله.',
+  'rd-main': 'اقرأ أول جملة وآخر جملة.|الفكرة الرئيسية تغطي النص كله، مو تفصيلة.|استبعد الخيار الضيق جدًا أو الواسع جدًا.',
+  'rd-detail': 'خذ كلمة مفتاحية من السؤال: اسم، رقم، تاريخ.|دوّرها في النص بسرعة.|الجواب الصح غالبًا بكلمات مرادفة للنص.',
+  'rd-infer': 'الجواب ما يكون مكتوب حرفيًا.|لازم له دليل واضح في النص.|استبعد المبالغة والكلام اللي ما عليه دليل.',
+  'rd-ref': 'ارجع للجملة اللي قبل الضمير.|طابق: {it} مفرد، {they} جمع، {she} مؤنث.|حط الخيار مكان الضمير وشف هل الجملة منطقية.',
+  'rd-vocab': 'ارجع للكلمة في النص واقرأ جملتها كاملة.|الكلمة لها أكثر من معنى؛ اختار معنى السياق.|حط الخيار مكان الكلمة وشف.',
+  'rd-purpose': 'اسأل: ليش الكاتب كتب هالشي؟|يشرح، يقنع، يقارن، يحذّر، أو يعطي مثال.|اختار اللي يناسب النص كله.',
+  'rd-sent': 'دوّر الفاعل والفعل الرئيسي.|تجاهل الوصف بين الفواصل أو بعد {who/which}.|السؤال غالبًا عن عمود الجملة.',
+  'ls-detail': 'اقرأ السؤال قبل التشغيل.|ركّز على الأرقام والأوقات، وانتبه للتصحيح مثل {actually}.|الجواب غالبًا آخر كلام بعد التغيير.',
+  'ls-main': 'ركّز على أول جملتين.|اسأل: ليش يتكلمون؟|استبعد التفاصيل الصغيرة.',
+  'ls-infer': 'دوّر كلمات تدل على المكان أو العلاقة.|مثال: {prescription} ← صيدلية، {assignment} ← طالب ومعلم.|اختار اللي تدعمه أكثر من كلمة.',
+  'ca-err': 'اقرأ الجملة كاملة.|افحص كل جزء: المطابقة، الزمن، الكلمة الصح.|الجزء اللي فيه الغلط هو الجواب.',
+  'ca-best': 'قارن الخيارات وشف وش اللي يختلف.|افحص الفرق بالقاعدة.|استبعد أي خيار فيه خطأ واحد.',
+  'ca-order': 'الجملة اللي فيها {it} أو {this} أو {then} ما تبدأ الفقرة.|ابدأ بالجملة العامة أو الأولى زمنيًا.|تابع الروابط: {First}، {Then}، {Finally}، {As a result}.',
+  'strat': 'فكّر بالوقت أول.|خمّن تخمين ذكي بدل ما تترك.|ارجع للأسئلة المعلّمة إذا بقى وقت.'
+};
+
+STEP.SECHOW = {
+  rd: 'اقرأ السؤال قبل النص.|دوّر الكلمة المفتاحية في النص.|الجواب الصح له دليل؛ استبعد اللي ما له دليل.',
+  gr: 'شف وش يتغير بين الخيارات.|حدد القاعدة: الزمن، الفاعل، الكلمة اللي بعد الفراغ.|استبعد الغلط واحد واحد.',
+  ls: 'اقرأ السؤال قبل التشغيل.|ركّز على الأرقام والأوقات والتصحيح.|لا توقف عند كلمة فاتتك؛ كمّل.',
+  ca: 'اقرأ الجملة كاملة أول.|افحص كل جزء على حدة.|المطابقة والزمن أشهر الأخطاء.',
+  vc: 'دوّر الدليل في الجملة.|حط الخيار مكان الكلمة.|اختار اللي يخلي المعنى منطقي.'
+};
+
+/* plain meanings, shown when a term is tapped */
+STEP.TERMS = {
+  'المفرد الغائب': 'شخص أو شي واحد تتكلم عنه وهو مو أنت ولا أنا: هو، هي، علي، القطة. {he, she, it}',
+  'مفرد غائب': 'شخص أو شي واحد تتكلم عنه وهو مو أنت ولا أنا: هو، هي، علي، القطة. {he, she, it}',
+  'ضمير فاعل': 'الضمير اللي يسوي الفعل ويجي قبله: {I, you, he, she, it, we, they}',
+  'ضمير مفعول': 'الضمير اللي يقع عليه الفعل ويجي بعده: {me, you, him, her, it, us, them}',
+  'صفة ملكية': 'كلمة ملكية لازم بعدها اسم: {my car}، {her book}',
+  'صفة الملكية': 'كلمة ملكية لازم بعدها اسم: {my car}، {her book}',
+  'ضمير ملكية': 'كلمة ملكية ما بعدها اسم: {It\'s mine.} = هو حقي',
+  'ضمير الملكية': 'كلمة ملكية ما بعدها اسم: {It\'s mine.} = هو حقي',
+  'ضمير انعكاسي': 'معناه «نفسه»، لما الفاعل يسوي الشي لنفسه: {myself}، {himself}',
+  'التصريف الثالث': 'شكل الفعل اللي يجي بعد have أو be: {gone}، {written}، {played}',
+  'التصريف الثاني': 'شكل الماضي البسيط: {went}، {wrote}، {played}',
+  'فعل شاذ': 'فعل ماضيه ما ينتهي بـ ed، ينحفظ حفظ: {go → went}',
+  'فعل منتظم': 'فعل ماضيه ينتهي بـ ed: {play → played}',
+  'فعل مساعد': 'فعل صغير يساعد الفعل الأساسي: {do, does, did, am, is, are, have, will}',
+  'فعل يكون': 'الكلمات {am, is, are, was, were}، تربط الفاعل بصفة أو مكان: {He is tired.}',
+  'أفعال الحالة': 'أفعال تصف شعور أو معرفة، مو حركة: {know, like, understand}. ما تجي بـ ing.',
+  'غير معدود': 'شي ما ينعد بالأرقام، فما ياخذ a ولا s: {water, money, advice}',
+  'غير المعدود': 'شي ما ينعد بالأرقام، فما ياخذ a ولا s: {water, money, advice}',
+  'مبني للمجهول': 'جملة ما يهمنا فيها مين سوّى الفعل: {The car was stolen.} = انسرقت السيارة',
+  'المجهول': 'جملة ما يهمنا فيها مين سوّى الفعل: {The car was stolen.} = انسرقت السيارة',
+  'ظرف': 'كلمة تصف الفعل، وغالبًا تنتهي بـ ly: {He drives carefully.}',
+  'حرف جر': 'كلمة صغيرة قبل اسم: {in, on, at, to, with}',
+  'حرف الجر': 'كلمة صغيرة قبل اسم: {in, on, at, to, with}',
+  'حرف علة': 'الأصوات a, e, i, o, u في أول الكلمة: {an apple}',
+  'صوت ساكن': 'أي صوت مو من حروف العلة: {a book}',
+  'المضارع البسيط': 'للعادة والحقيقة الثابتة: {I work every day.}',
+  'مضارع بسيط': 'للعادة والحقيقة الثابتة: {I work every day.}',
+  'المضارع المستمر': 'لشي يصير الحين: {I am working now.}',
+  'مضارع مستمر': 'لشي يصير الحين: {I am working now.}',
+  'المضارع التام': 'have/has + التصريف الثالث، لشي صار وأثره باقي: {I have finished.}',
+  'مضارع تام': 'have/has + التصريف الثالث، لشي صار وأثره باقي: {I have finished.}',
+  'الماضي البسيط': 'لحدث خلص في وقت معروف: {I worked yesterday.}',
+  'ماضٍ بسيط': 'لحدث خلص في وقت معروف: {I worked yesterday.}',
+  'الماضي المستمر': 'لحدث كان شغّال في لحظة في الماضي: {I was sleeping at 10.}',
+  'الماضي التام': 'had + التصريف الثالث، للحدث الأسبق من حدثين في الماضي.',
+  'الفعل بأصله': 'الفعل بدون أي إضافة: {go, play, eat}',
+  'الفاعل': 'اللي يسوي الفعل: {Ali} في {Ali plays.}',
+  'المفعول': 'اللي يقع عليه الفعل: {football} في {Ali plays football.}'
+};
+
+;
 /* Icons: Phosphor Icons (MIT License, (c) 2023 Phosphor Icons, https://github.com/phosphor-icons/core) */
 (function () {
 const P = {
@@ -1985,6 +2497,15 @@ const LESSON = C.LESSON = {};
 const lvlOfPhase = ph => ph <= 1 ? 1 : ph <= 3 ? 2 : 3;
 function addQ(id, q, meta) {
   q.id = id; Object.assign(q, meta);
+  const fix = STEP.FIX && STEP.FIX[id];
+  if (fix) { Object.assign(q, fix); if (fix.o) { delete q.t; delete q.words; } }
+  const d4 = STEP.D4 && STEP.D4[id];
+  if (d4 && q.o && q.o.length < 4 && q.t !== 'err') {
+    q.w = q.o.map((o, i) => (q.w && q.w[i]) || (d4[2] && d4[2][o]) || '');
+    q.o = q.o.concat([d4[0]]); q.w.push(d4[1]);
+  }
+  const why = STEP.WHY && STEP.WHY[id];
+  if (why && q.o) q.w = q.o.map((o, i) => (q.w && q.w[i]) || why[o] || '');
   if (!q.sec) q.sec = (STEP.skills[q.k] || {}).sec || 'gr';
   if (q.t === 'err') q.o = (q.q.match(/\[\[(.+?)\]\]/g) || []).map(x => x.slice(2, -2));
   if (q.t === 'listen' || (q.p && STEP.passages[q.p] && STEP.passages[q.p].au)) q.t = 'listen';
@@ -2002,6 +2523,15 @@ STEP.bank.ls.forEach(P => { STEP.passages[P.id] = P; P.qs.forEach((q, i) => addQ
 STEP.bank.gr.forEach((q, i) => addQ(`G-${i}`, q, {lvl: 3, bank: 'gr'}));
 STEP.bank.ca.forEach((q, i) => addQ(`CA-${i}`, q, {lvl: 3, bank: 'ca'}));
 STEP.placement.forEach((q, i) => addQ(`PL-${i}`, q, {lvl: 1, placement: true}));
+/* difficulty 1–3 for the tutor: checks and generated are 1; pool questions ranked in thirds per lesson; banks 2–3 */
+const dScore = q => (q.q || '').replace(/\[\[|\]\]/g, '').split(/\s+/).length + (q.o || []).join(' ').length / 12 + (q.p ? 6 : 0) + (q.t === 'err' ? 4 : 0);
+const rankD = (qs, lo) => { const r = qs.slice().sort((a, b) => dScore(a) - dScore(b)); r.forEach((q, i) => { q.d = Math.min(3, lo + Math.floor(i * (4 - lo) / r.length)); }); };
+STEP.lessons.forEach(L => {
+  Object.values(Q).filter(q => q.lesson === L.id && q.part != null).forEach(q => { q.d = 1; });
+  rankD(Object.values(Q).filter(q => q.lesson === L.id && q.part == null), 1);
+});
+['gr', 'ca'].forEach(b => rankD(Object.values(Q).filter(q => q.bank === b), 2));
+Object.values(Q).forEach(q => { if (!q.d) q.d = q.placement ? 1 : q.bank ? 3 : 2; });
 C.PHASE_LESSONS = ph => STEP.lessons.filter(L => L.ph === ph);
 
 /* ---------- generators: fresh questions so practice can't be memorised ---------- */
@@ -2033,7 +2563,7 @@ const PASTT = ['yesterday', 'last night', 'last week', 'two days ago', 'in 2020'
 function mk(k, q, opts, correct, e, wmap, gen) {
   const o = C.shuffle(Array.from(new Set(opts)));
   const a = o.indexOf(correct);
-  return {id: 'gen:' + gen + ':' + q, k, q, o, a, e, w: o.map(x => x === correct ? '' : (wmap[x] || '')), sec: 'gr', lvl: 1, gen};
+  return {id: 'gen:' + gen + ':' + q, k, q, o, a, e, w: o.map(x => x === correct ? '' : (wmap[x] || '')), sec: 'gr', lvl: 1, d: 1, gen};
 }
 const habitPlace = (h, s) => ADV.includes(h) ? s.replace('%V', h + ' %V') : s + ' ' + h;
 const GEN = C.GEN = {
@@ -2042,7 +2572,7 @@ const GEN = C.GEN = {
     const ok = sing ? v[1] : v[0];
     const q = habitPlace(h, `${s[0]} %V ${OBJ[v[0]]}`).replace('%V', '___') + '.';
     const e = sing ? `{${s[0]}} مفرد غائب (${s[1]})، والجملة عادة متكررة، فنضيف s: {${v[1]}}.` : `{${s[0]}} (${s[1]}) ليس مفردًا غائبًا، فالفعل يبقى بدون s: {${v[0]}}.`;
-    return mk('ps-s', q, [v[0], v[1], v[4], v[2]], ok, e, {[v[0]]: 'ينقصها s مع المفرد الغائب.', [v[1]]: 's للمفرد الغائب فقط.', [v[4]]: 'صيغة ing تحتاج am/is/are قبلها.', [v[2]]: 'الجملة عن عادة وليست ماضيًا.'}, 'ps3');
+    return mk('ps-s', q, [v[0], v[1], v[4], v[2] === v[0] ? 'to ' + v[0] : v[2]], ok, e, {[v[0]]: 'ينقصها s مع المفرد الغائب.', [v[1]]: 's للمفرد الغائب فقط.', [v[4]]: 'صيغة ing تحتاج am/is/are قبلها.', [v[2]]: 'الجملة عن عادة وليست ماضيًا.', ['to ' + v[0]]: 'to + الفعل ما تجي بعد الفاعل مباشرة.'}, 'ps3');
   },
   psneg() {
     const v = C.pick(V), sing = Math.random() < .55, s = C.pick(sing ? SING : PLUR);
@@ -2058,7 +2588,7 @@ const GEN = C.GEN = {
     const irr = v[2] !== v[0] + 'ed' && v[2] !== v[0] + 'd' && !/ied$/.test(v[2]);
     const e = `{${t}} تدل على الماضي ← {${v[2]}}` + (irr ? `، وهو تصريف شاذ لـ {${v[0]}} يُحفظ.` : '.');
     const wrong = {[v[0]]: 'هذا مضارع.', [v[1]]: 'هذا مضارع مع المفرد.', [v[3]]: 'التصريف الثالث يحتاج have/has قبله.', [v[0] + 'ed']: 'هذا فعل شاذ، لا نضيف له ed.'};
-    const opts = [v[2], v[0], v[1]]; if (v[3] !== v[2]) opts.push(v[3]); else if (irr) opts.push(v[0] + 'ed');
+    const opts = [v[2], v[0], v[1]]; if (v[3] !== v[2]) opts.push(v[3]); else if (irr) opts.push(v[0] + 'ed'); if (new Set(opts).size < 4) { opts.push(v[4]); wrong[v[4]] = 'ينقصها فعل مساعد قبلها.'; }
     return mk(irr ? 'past-irr' : 'past', q, opts, v[2], e, wrong, 'past');
   },
   qdo() {
@@ -2068,7 +2598,7 @@ const GEN = C.GEN = {
     const tail = past ? C.pick(PASTT) : C.pick(HAB.filter(x => !ADV.includes(x)));
     const q = `___ ${lowS(s[0]).replace(/^my /, 'your ')} ${v[0]} ${OBJ[v[0]]} ${tail}?`;
     const e = past ? `{${tail}} ماضٍ ← {Did} مع أي فاعل.` : sing ? `{${s[0]}} مفرد غائب + مضارع ← {Does}.` : `{${s[0]}} ليس مفردًا غائبًا ← {Do}.`;
-    return mk('q-do', q, ['Do', 'Does', 'Did'], aux, e, {Do: 'Do للمضارع مع I/you/we/they.', Does: 'Does للمضارع مع he/she/it.', Did: 'Did للماضي فقط.'}, 'qdo');
+    return mk('q-do', q, ['Do', 'Does', 'Did', 'Are'], aux, e, {Do: 'Do للمضارع مع I/you/we/they.', Does: 'Does للمضارع مع he/she/it.', Did: 'Did للماضي فقط.', Are: `Are مع صفة أو ing، و{${v[0]}} فعل عادي.`}, 'qdo');
   },
   be() {
     const r = Math.random(), past = r < .4;
@@ -2077,9 +2607,9 @@ const GEN = C.GEN = {
     const adj = C.pick(thing ? ['clean', 'quiet', 'cold', 'ready'] : ['tired', 'happy', 'busy', 'at home', 'late', 'ready', 'hungry']);
     const t = past ? C.pick(['yesterday', 'last night', 'this morning']) : C.pick(['now', 'today', 'right now']);
     const ok = past ? s[2] : s[1];
-    const opts = past ? ['was', 'were', s[1]] : ['am', 'is', 'are'];
+    const opts = past ? ['was', 'were', s[1], 'been'] : ['am', 'is', 'are', 'be'];
     const e = past ? `{${t}} ماضٍ و{${s[0]}} ← {${ok}}.` : `{${s[0]}} ← {${ok}}.`;
-    return mk('be', `${s[0]} ___ ${adj} ${t}.`, opts, ok, e, {am: 'am مع I فقط.', is: 'is للمفرد (he/she/it).', are: 'are للجمع و you.', was: 'was للمفرد في الماضي.', were: 'were للجمع و you في الماضي.'}, 'be');
+    return mk('be', `${s[0]} ___ ${adj} ${t}.`, opts, ok, e, {am: past ? 'هذا مضارع، والجملة في الماضي.' : 'am مع I فقط.', is: past ? 'هذا مضارع، والجملة في الماضي.' : 'is للمفرد (he/she/it).', are: past ? 'هذا مضارع، والجملة في الماضي.' : 'are للجمع و you.', was: 'was للمفرد في الماضي.', were: 'were للجمع و you في الماضي.', been: 'been تحتاج have قبلها.', be: 'be بأصلها ما تجي بعد الفاعل.'}, 'be');
   },
   pcont() {
     const v = C.pick(V.filter(NOW_OK)), sing = Math.random() < .6, s = C.pick(sing ? SING : PLUR);
@@ -2093,20 +2623,22 @@ const GEN = C.GEN = {
     const W = [['apple', 'an'], ['egg', 'an'], ['hour', 'an'], ['umbrella', 'an'], ['honest answer', 'an'], ['orange', 'an'], ['idea', 'an'], ['engineer', 'an'], ['car', 'a'], ['university degree', 'a'], ['house', 'a'], ['useful book', 'a'], ['uniform', 'a'], ['book', 'a'], ['one-way ticket', 'a'], ['doctor', 'a']];
     const w = C.pick(W);
     const why = w[1] === 'an' ? `{${w[0]}} تبدأ بصوت حرف علة ← {an}.` : `{${w[0]}} تبدأ بصوت ساكن ← {a}` + (/^(u|E|o)/.test(w[0]) ? ' (الحكم على الصوت لا الحرف).' : '.');
-    return mk('art', `I need ___ ${w[0]}.`, ['a', 'an'], w[1], why, {a: 'قبل صوت حرف علة نستخدم an.', an: 'قبل صوت ساكن نستخدم a.'}, 'aan');
+    return mk('art', `I need ___ ${w[0]}.`, ['a', 'an', 'any', 'much'], w[1], why, {a: 'قبل صوت حرف علة نستخدم an.', an: 'قبل صوت ساكن نستخدم a.', any: 'any مع الجمع أو غير المعدود في النفي والسؤال.', much: 'much لغير المعدود، وهنا الاسم مفرد معدود.'}, 'aan');
   },
   pron() {
-    const P = [['I', 'me', 'my', 'mine'], ['he', 'him', 'his', 'his'], ['she', 'her', 'her', 'hers'], ['we', 'us', 'our', 'ours'], ['they', 'them', 'their', 'theirs']];
-    const p = C.pick(P), type = C.pick(['obj', 'subj', 'poss']);
-    if (type === 'obj') return mk('pron-subj', `Please call ___ tonight.`, [p[0], p[1], p[2]], p[1], `بعد الفعل {call} نحتاج ضمير مفعول ← {${p[1]}}.`, {[p[0]]: 'ضمير فاعل يأتي قبل الفعل.', [p[2]]: 'صفة ملكية تحتاج اسمًا بعدها.'}, 'pron');
-    if (type === 'subj') return mk('pron-subj', `___ live in Riyadh.`.replace('live', ['he', 'she'].includes(p[0]) ? 'lives' : 'live'), [p[0][0].toUpperCase() + p[0].slice(1), p[1][0].toUpperCase() + p[1].slice(1)], p[0][0].toUpperCase() + p[0].slice(1), 'في بداية الجملة قبل الفعل ← ضمير فاعل.', {[p[1][0].toUpperCase() + p[1].slice(1)]: 'ضمير مفعول يأتي بعد الفعل لا قبله.'}, 'pron');
-    return mk('pron-poss', `This car is ___.`, [p[2], p[3], p[1]].filter((x, i, a) => a.indexOf(x) === i), p[3], `لا يوجد اسم بعد الفراغ ← ضمير ملكية {${p[3]}}.`, {[p[2]]: 'صفة الملكية تحتاج اسمًا بعدها.', [p[1]]: 'ضمير مفعول لا يدل على ملكية.'}, 'pron');
+    const P = [['I', 'me', 'my', 'mine', 'myself', 'I\'m'], ['he', 'him', 'his', 'his', 'himself', 'he\'s'], ['she', 'her', 'her', 'hers', 'herself', 'she\'s'], ['we', 'us', 'our', 'ours', 'ourselves', 'we\'re'], ['they', 'them', 'their', 'theirs', 'themselves', 'they\'re']];
+    const p = C.pick(P), type = C.pick(['obj', 'subj', 'poss']), cap = x => x === 'I' ? x : x[0].toUpperCase() + x.slice(1);
+    const four = (ok, list) => [ok].concat(list.filter((x, i, a) => x !== ok && a.indexOf(x) === i)).slice(0, 4);
+    const refl = 'ضمير انعكاسي معناه «نفسه»، يرجع للفاعل نفسه.';
+    if (type === 'obj') return mk('pron-subj', `Please call ___ tonight.`, four(p[1], [p[0], p[2], p[4], p[3]]), p[1], `بعد الفعل {call} نحتاج ضمير مفعول ← {${p[1]}}.`, {[p[0]]: 'ضمير فاعل يأتي قبل الفعل.', [p[2]]: 'صفة ملكية تحتاج اسمًا بعدها.', [p[4]]: refl, [p[3]]: 'ضمير ملكية، وبعد الفعل نحتاج ضمير مفعول.'}, 'pron');
+    if (type === 'subj') return mk('pron-subj', `___ live in Riyadh.`.replace('live', ['he', 'she'].includes(p[0]) ? 'lives' : 'live'), four(cap(p[0]), [cap(p[1]), cap(p[2]), cap(p[4]), cap(p[5])]), cap(p[0]), 'في بداية الجملة قبل الفعل ← ضمير فاعل.', {[cap(p[1])]: 'ضمير مفعول يأتي بعد الفعل لا قبله.', [cap(p[2])]: 'صفة ملكية تحتاج اسمًا بعدها.', [cap(p[4])]: refl, [cap(p[5])]: `{${cap(p[5])}} معناها ${cap(p[0])} + am/is/are، وما تجي قبل فعل عادي.`}, 'pron');
+    return mk('pron-poss', `This car is ___.`, four(p[3], [p[2], p[1], p[4], p[0]]), p[3], `لا يوجد اسم بعد الفراغ ← ضمير ملكية {${p[3]}}.`, {[p[2]]: 'صفة الملكية تحتاج اسمًا بعدها.', [p[1]]: 'ضمير مفعول لا يدل على ملكية.', [p[4]]: refl, [p[0]]: 'ضمير فاعل يأتي قبل الفعل.'}, 'pron');
   },
   prept() {
     const T = [['Monday', 'on'], ['the weekend', 'at'], ['July', 'in'], ['2027', 'in'], ['7 o\'clock', 'at'], ['my birthday', 'on'], ['the morning', 'in'], ['night', 'at'], ['summer', 'in'], ['noon', 'at'], ['15 March', 'on'], ['the evening', 'in']];
     const t = C.pick(T);
     const why = {at: 'وقت دقيق أو تعبير ثابت ← at.', on: 'يوم أو تاريخ ← on.', in: 'شهر أو سنة أو فصل أو جزء من اليوم ← in.'};
-    return mk('prep-time', `The meeting is ___ ${t[0]}.`, ['in', 'on', 'at'], t[1], why[t[1]], {in: 'in للشهر والسنة والفصل.', on: 'on لليوم والتاريخ.', at: 'at للساعة والوقت الدقيق.'}, 'prept');
+    return mk('prep-time', `The meeting is ___ ${t[0]}.`, ['in', 'on', 'at', 'since'], t[1], why[t[1]], {in: 'in للشهر والسنة والفصل.', on: 'on لليوم والتاريخ.', at: 'at للساعة والوقت الدقيق.', since: 'since لنقطة بداية مع have والتصريف الثالث.'}, 'prept');
   },
   comp() {
     const A = [ // adj, comparative, superlative, wrong form, comparative frame, superlative frame
@@ -2120,10 +2652,10 @@ const GEN = C.GEN = {
       ['bad', 'worse', 'the worst', 'badder', 'The traffic is ___ today than yesterday.', 'This is ___ film I have ever seen.']
     ];
     const a = C.pick(A), sup = Math.random() < .45;
-    if (sup) return mk('comp', a[5], [a[2], a[1], a[0]], a[2], `مقارنة مع الكل + {the} ← تفضيل {${a[2]}}.`, {[a[1]]: 'هذه مقارنة بين شيئين فقط.', [a[0]]: 'الصفة بأصلها لا تعطي معنى الأفضل.'}, 'comp');
+    if (sup) return mk('comp', a[5], [a[2], a[1], a[0], 'the ' + a[1]], a[2], `مقارنة مع الكل + {the} ← تفضيل {${a[2]}}.`, {[a[1]]: 'هذه مقارنة بين شيئين فقط.', [a[0]]: 'الصفة بأصلها لا تعطي معنى الأفضل.', ['the ' + a[1]]: 'صيغة المقارنة للمقارنة بين شيئين، والجملة عن الكل.'}, 'comp');
     const long = /^more /.test(a[1]), irr = ['good', 'bad'].includes(a[0]);
     const why = long ? 'الصفة الطويلة تأخذ more لا er.' : irr ? `{${a[0]}} شاذة: {${a[1]}}.` : a[0] === 'big' ? 'big تُضاعف g: bigger.' : a[0] === 'happy' ? 'y بعد ساكن تصير i: happier.' : 'الصفة القصيرة تأخذ er لا more.';
-    return mk('comp', a[4], [a[1], a[0], a[3]], a[1], `{than} مقارنة بين شيئين ← {${a[1]}}.`, {[a[0]]: 'نحتاج صيغة المقارنة قبل than.', [a[3]]: why}, 'comp');
+    return mk('comp', a[4], [a[1], a[0], a[3], a[2]], a[1], `{than} مقارنة بين شيئين ← {${a[1]}}.`, {[a[0]]: 'نحتاج صيغة المقارنة قبل than.', [a[3]]: why, [a[2]]: 'التفضيل مع the للمقارنة مع الكل، و than لشيئين.'}, 'comp');
   }
 };
 C.genFor = function (skill) {
@@ -2230,6 +2762,21 @@ C.siblingQ = function (k, exclude) {
   const g = Math.random() < .5 ? C.genFor(k) : null; if (g) return g;
   const ids = (BYSKILL[k] || []).filter(id => id !== exclude && !Q[id].placement);
   return ids.length ? Q[C.pick(ids)] : C.genFor(k);
+};
+/* after a wrong answer: another question on the same skill, no harder than the missed one.
+   passage questions stay on the same passage; a listening clip is never swapped for a new one */
+C.followQ = function (q, used = new Set()) {
+  const ok = x => x && x.id !== q.id && !used.has(x.id) && !x.placement && x.k === q.k;
+  if (q.p) {
+    const same = Object.values(Q).find(x => ok(x) && x.p === q.p);
+    if (same || q.t === 'listen') return same || null;
+    const other = Object.values(Q).filter(x => ok(x) && x.p && x.t !== 'listen');
+    return C.pick(other.filter(x => x.lesson).length ? other.filter(x => x.lesson) : other) || null;
+  }
+  const g = C.genFor(q.k); if (g && g.k === q.k && !used.has(g.id) && Math.random() < .5) return g;
+  const ids = (BYSKILL[q.k] || []).map(id => Q[id]).filter(x => ok(x) && !x.p && x.t !== 'listen');
+  const easy = ids.filter(x => (x.d || 2) <= (q.d || 2));
+  return C.pick(easy.length ? easy : ids) || (g && g.k === q.k ? g : null);
 };
 
 /* ---------- vocabulary ---------- */
@@ -2446,6 +2993,40 @@ const tts = C.tts = {
 tts.load();
 C.say = t => tts.play([['F', t]]);
 
+/* ---------- tutor helpers ---------- */
+/* grammar terms: the first mention in a block becomes tappable and opens a plain meaning */
+const TERM_RE = (() => {
+  const ks = Object.keys(STEP.TERMS || {}).sort((a, b) => b.length - a.length);
+  return ks.length ? new RegExp('(^|[^\\u0621-\\u064A])([\\u0648\\u0628\\u0644\\u0641\\u0643]?)(' + ks.join('|') + ')(?![\\u0621-\\u064A])', 'g') : null;
+})();
+function terms(html, seen = new Set()) {
+  if (!TERM_RE || !html) return html;
+  let inEn = 0;
+  return html.split(/(<[^>]+>)/).map(t => {
+    if (t[0] === '<') { if (/^<span class="en"/.test(t)) inEn++; else if (inEn && t === '</span>') inEn--; return t; }
+    if (inEn) return t;
+    return t.replace(TERM_RE, (m, a, b, k) => {
+      const d = STEP.TERMS[k]; if (seen.has(d)) return m; seen.add(d);
+      return `${a}${b}<span class="term" role="button" tabindex="0" data-k="${esc(k)}">${k}</span>`;
+    });
+  }).join('');
+}
+C.terms = terms;
+function termSheet(k) { if (STEP.TERMS[k]) C.sheet(`<h3>${esc(k)}</h3><div class="prose"><p>${fmtInline(STEP.TERMS[k])}</p></div>`); }
+/* numbered steps written as "a|b|c" */
+function stepsHTML(str, seen) { return str ? `<ol class="how">${str.split('|').map(x => `<li><span>${terms(fmtInline(x), seen)}</span></li>`).join('')}</ol>` : ''; }
+C.stepsHTML = stepsHTML;
+/* a display copy with the choices shuffled, so the right answer isn't always in the same place.
+   _map turns a shown index back into the stored one (records keep stored indexes) */
+function view(q) {
+  if (!q || !q.o || q.t === 'err' || q.gen || q.t === 'order') return q;
+  const idx = shuffle(q.o.map((x, i) => i));
+  return Object.assign({}, q, {o: idx.map(i => q.o[i]), w: q.w ? idx.map(i => q.w[i]) : q.w, a: idx.indexOf(q.a), _map: idx});
+}
+const back = (v, i) => (v._map && typeof i === 'number' ? v._map[i] : i);
+/* easiest first, keeping the given order within a level */
+const byD = qs => qs.map((q, i) => [q, i]).sort((a, b) => ((a[0].d || 1) - (b[0].d || 1)) || a[1] - b[1]).map(x => x[0]);
+
 /* ---------- overlay player ---------- */
 const P = C.P = {};
 let ov, body, foot, bar, lbl, closer = null, combo = 0;
@@ -2455,6 +3036,7 @@ P.open = function (opts = {}) {
   combo = 0;
   body = ov.querySelector('#ovB'); foot = ov.querySelector('#ovF'); bar = ov.querySelector('.ov-prog i'); lbl = ov.querySelector('.ov-lbl');
   ov.classList.add('on'); document.body.classList.add('ov-open');
+  ov.onclick = e => { const t = e.target.closest('.term'); if (t) { e.stopPropagation(); termSheet(t.dataset.k); } };
   ov.querySelector('#ovX').onclick = () => (opts.confirmClose ? C.confirm(opts.confirmClose, 'خروج').then(y => y && P.close()) : P.close());
   closer = opts.onClose || null;
   C.timerOn();
@@ -2499,7 +3081,7 @@ P.explain = function (part, {simple = false, title, no} = {}) {
     body.innerHTML = `<article class="lesson">
       ${simple ? '<div class="tag soft">بطريقة أبسط</div>' : no ? `<div class="part-no num">${no}</div>` : ''}
       <h2>${esc(title || part.h)}</h2>
-      <div class="prose">${fmt(simple ? part.simple : part.b)}</div>
+      <div class="prose">${terms(fmt(simple ? part.simple : part.b))}</div>
       ${!simple && ex ? `<div class="exs">${ex}</div>` : ''}
     </article>`;
     body.querySelectorAll('[data-say]').forEach(b => b.onclick = () => C.say(b.dataset.say));
@@ -2517,11 +3099,11 @@ P.card = function ({title, html, primary = 'متابعة', secondary, icon}) {
 };
 
 /* ---------- question rendering ---------- */
-function passageHTML(pid, glossary) {
+function passageHTML(pid, glossary, skip) {
   const P2 = STEP.passages[pid]; if (!P2) return '';
   if (P2.au) return '';
   let txt = esc(P2.txt);
-  if (glossary && P2.g) Object.keys(P2.g).forEach(w => {
+  if (glossary && P2.g) Object.keys(P2.g).filter(w => !skip || w.toLowerCase() !== skip).forEach(w => {
     const re = new RegExp('\\b(' + w.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + ')\\b', 'i');
     txt = txt.replace(re, `<span class="gl" data-g="${esc(P2.g[w])}">$1</span>`);
   });
@@ -2548,20 +3130,32 @@ function transcriptHTML(pid) {
   const P2 = STEP.passages[pid]; if (!P2 || !P2.au) return '';
   return `<details class="script"><summary>${ICON.text}<span>النص المسموع</span></summary><div dir="ltr">${P2.au.map(([g, t]) => `<p><b>${g === 'M' ? 'Man' : 'Woman'}:</b> ${esc(t)}</p>`).join('')}</div></details>`;
 }
-function feedbackHTML(q, chosen, ok) {
+function feedbackHTML(q, chosen, ok, {how = true} = {}) {
   let h = `<div class="fb ${ok ? 'ok' : 'no'}"><div class="fb-h">${ok ? ICON.check + '<b>صحيح</b>' : '<b>ليست الإجابة الصحيحة</b>'}</div>`;
   if (!ok) {
     const why = q.w && q.w[chosen];
     const yours = q.t === 'order' ? (chosen || []).join(' ') : q.o ? q.o[chosen] : '';
     const right = q.t === 'order' ? q.words.join(' ') : q.o[q.a];
     h += `<div class="fb-row"><span>إجابتك</span><bdi class="en">${esc(yours)}</bdi></div>`;
-    if (why) h += `<div class="fb-why">${fmtInline(why)}</div>`;
+    const seen = new Set();
+    if (why) h += `<div class="fb-why">${terms(fmtInline(why), seen)}</div>`;
     h += `<div class="fb-row good"><span>الصحيح</span><bdi class="en">${esc(right)}</bdi></div>`;
+    h += `<div class="fb-e">${terms(fmtInline(q.e || ''), seen)}</div>`;
+    if (how && STEP.HOW && STEP.HOW[q.k]) h += `<div class="fb-how"><b>الطريقة</b>${stepsHTML(STEP.HOW[q.k], seen)}</div>`;
+    return h + '</div>';
   }
-  h += `<div class="fb-e">${fmtInline(q.e || '')}</div>`;
-  const sk = STEP.skills[q.k];
-  if (!ok && sk) h += `<div class="fb-skill">${esc(sk.n)}</div>`;
+  h += `<div class="fb-e">${terms(fmtInline(q.e || ''))}</div>`;
   return h + '</div>';
+}
+/* every choice with why it's right or wrong: used for the worked example */
+function elimHTML(v, cd, ok) {
+  if (!v.o) return feedbackHTML(v, cd, ok);
+  const seen = new Set();
+  const rows = v.o.map((o, i) => {
+    const r = i === v.a, mine = i === cd;
+    return `<div class="el ${r ? 'ok' : ''} ${mine && !r ? 'no' : ''}"><span class="el-l">${r ? ICON.check : ICON.x}</span><div class="el-b"><bdi class="en" ${AR.test(o) ? '' : 'dir="ltr"'}>${esc(o)}</bdi>${!r && v.w && v.w[i] ? `<small>${terms(fmtInline(v.w[i]), seen)}</small>` : ''}</div></div>`;
+  }).join('');
+  return `<div class="fb ${ok ? 'ok' : 'no'}"><div class="fb-h">${ok ? ICON.check + '<b>صحيح</b>' : '<b>ليست الإجابة الصحيحة</b>'}</div><div class="elim">${rows}</div><div class="fb-e">${terms(fmtInline(v.e || ''), seen)}</div></div>`;
 }
 C.feedbackHTML = feedbackHTML;
 
@@ -2572,7 +3166,8 @@ C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {
   const qAr = AR.test(q.q);
   let h = '';
   if (header) h += `<div class="q-head">${header}</div>`;
-  if (q.p && !isListen) h += passageHTML(q.p, mode === 'learn');
+  const asked = (String(q.q).match(/["“]([^"”]+)["”]/) || [])[1];
+  if (q.p && !isListen) h += passageHTML(q.p, mode === 'learn', asked && asked.toLowerCase());
   if (isListen) h += audioHTML(q.p);
   const hint = isOrder ? 'رتّب الكلمات' : isErr ? 'اختر الجزء الخاطئ' : isListen ? 'استمع ثم أجب' : q.p ? 'اختر الإجابة حسب النص' : '';
   if (hint) h += `<div class="q-hint">${hint}</div>`;
@@ -2635,23 +3230,30 @@ C.renderQ = function (el, q, {mode = 'learn', selected = null, onPick, audio = {
 };
 
 /* ask in learn mode: shows feedback, waits for "next" */
-P.ask = function (q, {src = 'lesson', header, record = true, nextLabel = 'التالي'} = {}) {
+/* one question, answered before anything is revealed; then the correction.
+   how: show the steps for this skill above the question, and explain every choice after */
+P.ask = function (q, {src = 'lesson', header, record = true, nextLabel = 'التالي', how = false} = {}) {
+  const v = view(q);
   return P.wait(done => {
     const wrap = document.createElement('div'); wrap.className = 'q';
-    body.innerHTML = ''; body.appendChild(wrap);
+    body.innerHTML = '';
+    if (how && STEP.HOW && STEP.HOW[q.k]) body.insertAdjacentHTML('beforeend', `<section class="how-card"><h3>كيف تختار؟</h3>${stepsHTML(STEP.HOW[q.k])}</section>`);
+    body.appendChild(wrap);
     P.foot('');
     let res = null;
     /* feedback rises from the bottom as a sheet (vaul easing, MIT); the question stays in view */
-    const showNext = (chosen, ok) => {
-      P.foot(`<div class="fbs-in">${feedbackHTML(q, chosen, ok)}${q.t === 'listen' ? transcriptHTML(q.p) : ''}</div>${btn(nextLabel, 'primary', 'nx')}`);
+    const showNext = (cd, ok) => {
+      P.foot(`<div class="fbs-in">${how ? elimHTML(v, cd, ok) : feedbackHTML(v, cd, ok)}${q.t === 'listen' ? transcriptHTML(q.p) : ''}</div>${btn(nextLabel, 'primary', 'nx')}`);
       foot.classList.add('fbs', ok ? 'ok' : 'no');
+      foot.querySelector('.fbs-in').scrollTop = 0;
       foot.querySelector('#nx').onclick = () => done(res);
     };
-    C.renderQ(wrap, q, {mode: 'learn', header, inlineFb: false, onPick: (chosen, ok) => {
+    C.renderQ(wrap, v, {mode: 'learn', header, inlineFb: false, onPick: (cd, ok) => {
+      const chosen = back(v, cd);
       res = {ok, chosen, q};
       if (record) C.record(q, ok, chosen, src);
       bumpCombo(ok);
-      showNext(chosen, ok);
+      showNext(cd, ok);
     }});
     if (q.t === 'order') {
       P.foot(btn('تحقق', 'primary', 'ck'));
@@ -2667,7 +3269,7 @@ P.test = async function (qs, {label = 'اختبار', src = 'quiz'} = {}) {
   const ans = [];
   for (let i = 0; i < qs.length; i++) {
     P.progress(i / qs.length, `${label} · ${i + 1}/${qs.length}`);
-    const q = qs[i];
+    const q = qs[i], v = view(q);
     const r = await P.wait(done => {
       const wrap = document.createElement('div'); wrap.className = 'q';
       body.innerHTML = ''; body.appendChild(wrap);
@@ -2680,14 +3282,39 @@ P.test = async function (qs, {label = 'اختبار', src = 'quiz'} = {}) {
         return;
       }
       P.foot(btn('التالي', 'primary', 'nx')); const nx = foot.querySelector('#nx'); nx.disabled = true;
-      C.renderQ(wrap, q, {mode: 'test', onPick: i2 => { chosen = i2; nx.disabled = false; }});
-      nx.onclick = () => done({chosen, ok: chosen === q.a});
+      C.renderQ(wrap, v, {mode: 'test', onPick: i2 => { chosen = i2; nx.disabled = false; }});
+      nx.onclick = () => done({chosen: back(v, chosen), ok: chosen === v.a});
     });
     if (r.order) { r.chosen = wrapOrderChoice(); }
     C.record(q, r.ok, r.chosen, src);
     ans.push(r);
   }
   P.progress(1);
+  return ans;
+};
+/* tutor run: one question at a time with instant correction, easiest first.
+   after a miss, a confirming question on the same skill (up to 2) before moving on */
+P.tutor = async function (qs, {src = 'drill', label, prog = [0, 1], used = new Set(), head, onAnswer} = {}) {
+  const ans = [];
+  qs.forEach(q => used.add(q.id));
+  for (let i = 0; i < qs.length; i++) {
+    const q = qs[i];
+    P.progress(prog[0] + (prog[1] - prog[0]) * i / qs.length, label ? `${label} · ${i + 1}/${qs.length}` : null);
+    const harder = i && ans[i - 1].ok && (q.d || 1) > (qs[i - 1].d || 1);
+    const header = (head && head(q, i)) || (harder ? 'أصعب شوي' : undefined);
+    const r = await P.ask(q, {src, header, record: !q.word});
+    onAnswer && onAnswer(q, r);
+    ans.push(r);
+    if (!r.ok && !q.word) {
+      for (let t = 0; t < 2; t++) {
+        const f = C.followQ(q, used); if (!f) break;
+        used.add(f.id);
+        const r2 = await P.ask(f, {src: 'practice', header: 'مثال للتأكد'});
+        if (r2.ok) break;
+      }
+    }
+  }
+  P.progress(prog[1]);
   return ans;
 };
 function wrapOrderChoice() { const a = body.querySelectorAll('.order-ans .chip'); return Array.from(a, x => x.textContent); }
@@ -2735,11 +3362,20 @@ function buildQuiz(L, used = new Set(), forceN) {
   return shuffle(out);
 }
 C.buildQuiz = buildQuiz;
-function nextPracticeQ(L, skill, used) {
+/* next question for a skill at about the given difficulty (1–3); generated ones are level 1 */
+function nextPracticeQ(L, skill, used, level = 1) {
   const pool = lessonQs(L).filter(q => q.k === skill);
-  const fresh = shuffle(pool.filter(q => !used.has(q.id)));
-  if (fresh.length && (Math.random() < .65 || !C.genFor(skill))) return fresh[0];
-  return C.genFor(skill) || shuffle(pool)[0] || null;
+  const fresh = pool.filter(q => !used.has(q.id));
+  const g = C.genFor(skill), gOk = g && g.k === skill;
+  if (level <= 1 && gOk && (Math.random() < .5 || !fresh.some(q => (q.d || 1) === 1))) return g;
+  if (fresh.length) { const dist = q => Math.abs((q.d || 1) - level), m = Math.min(...fresh.map(dist)); return C.pick(fresh.filter(q => dist(q) === m)); }
+  return (gOk ? g : null) || C.pick(pool) || null;
+}
+/* the worked example after an explanation: an easy question on the part's first skill */
+function howQ(L, k, used) {
+  if (!STEP.HOW || !STEP.HOW[k]) return null;
+  const g = C.genFor(k); if (g && g.k === k) return g;
+  return lessonQs(L).filter(q => q.k === k && !used.has(q.id) && q.o).sort((a, b) => (a.d || 1) - (b.d || 1))[0] || null;
 }
 const markDay = b => { const d = C.day(); d.blocks = d.blocks || {}; d.blocks[b] = 1; C.save(); };
 C.markDay = markDay;
@@ -2773,7 +3409,7 @@ async function lessonStages(L, st) {
     } else if (st.stage === 'practice') {
       await runPractice(L, st, L.skills);
       st.stage = 'quiz'; C.save(); markDay('practice');
-      await P.card({title: 'جاهز للاختبار القصير', html: `<p>${L.quizN || 6} أسئلة بدون تصحيح فوري. تحتاج 80% للانتقال.</p>`, primary: 'ابدأ الاختبار'});
+      await P.card({title: 'جاهز للاختبار القصير', html: `<p>${L.quizN || 6} أسئلة، تحتاج 80% للانتقال.</p>`, primary: 'ابدأ الاختبار'});
     } else if (st.stage === 'quiz') {
       await runQuiz(L, st, {});
     } else if (st.stage === 'remedy') {
@@ -2806,13 +3442,16 @@ async function learnParts(L, st) {
     P.progress(.1 + .45 * pi / L.parts.length, `الشرح · ${pi + 1}/${L.parts.length}`);
     await P.explain(part, {no: `${pi + 1}/${L.parts.length}`});
     const used = new Set();
+    // explanation → how to choose, on one easy question → your turn
+    const k0 = ((part.ch || [])[0] || {}).k, wq = k0 && howQ(L, k0, used);
+    if (wq) { used.add(wq.id); await P.ask(wq, {src: 'lesson', how: true}); }
     for (const [i, q0] of (part.ch || []).entries()) {
       let q = C.Q[`${L.id}-c${pi}-${i}`] || q0;
       let tries = 0, okRun = 0, missed = false;
       // after a mistake, one right answer isn't enough: two in a row on similar questions (max 6)
       while (tries < 6) {
         used.add(q.id);
-        const r = await P.ask(q, {src: 'lesson', header: tries ? 'مثال مشابه' : 'تأكد من فهمك'});
+        const r = await P.ask(q, {src: 'lesson', header: !tries ? 'دورك' : okRun ? 'واحد بعد للتأكد' : 'مثال للتأكد'});
         tries++;
         if (r.ok) { okRun++; if (okRun >= (missed ? 2 : 1)) break; }
         else {
@@ -2820,7 +3459,7 @@ async function learnParts(L, st) {
           okRun = 0; wrongBy[q.k] = (wrongBy[q.k] || 0) + 1;
           if (wrongBy[q.k] === 2 && part.simple) await P.explain(part, {simple: true, title: part.h});
         }
-        q = nextPracticeQ(L, q.k, used) || q;
+        q = nextPracticeQ(L, q.k, used, 1) || q;
       }
     }
     st.part = pi + 1; C.save();
@@ -2829,36 +3468,42 @@ async function learnParts(L, st) {
   }
 }
 
-async function runPractice(L, st, skills, {cap = 16, label = 'التطبيق'} = {}) {
-  const streak = {}, wrong = {}, used = new Set();
-  const avail = k => (lessonQs(L).filter(q => q.k === k).length) + (C.genFor(k) ? 99 : 0);
-  const need = k => Math.min(2, Math.max(1, avail(k)));
-  skills = skills.filter(k => avail(k) > 0);
-  let n = 0;
-  while (n < cap) {
-    const left = skills.filter(k => (streak[k] || 0) < need(k));
-    if (!left.length) break;
-    const k = left.sort((a, b) => (streak[a] || 0) - (streak[b] || 0) || Math.random() - .5)[0];
-    const q = nextPracticeQ(L, k, used); if (!q) break;
-    used.add(q.id);
-    const done = skills.reduce((a, s) => a + Math.min(need(s), streak[s] || 0), 0), tot = skills.reduce((a, s) => a + need(s), 0);
-    P.progress(.55 + .3 * done / tot, label);
-    const r = await P.ask(q, {src: 'practice'});
-    n++;
-    if (r.ok) streak[k] = (streak[k] || 0) + 1;
-    else {
-      streak[k] = 0; wrong[k] = (wrong[k] || 0) + 1;
-      if (wrong[k] === 2) { const p = partFor(L, k); if (p.simple) await P.explain(p, {simple: true}); }
+/* one skill at a time: start easy, a right answer steps up, a miss steps down and confirms.
+   a skill is done after two right in a row, one of them above level 1 when the lesson has such */
+async function runPractice(L, st, skills, {per = 8, label = 'التطبيق'} = {}) {
+  const used = new Set(), weak = [];
+  const pool = k => lessonQs(L).filter(q => q.k === k);
+  skills = skills.filter(k => pool(k).length || C.genFor(k));
+  for (const [si, k] of skills.entries()) {
+    const hard = pool(k).some(q => (q.d || 1) >= 2);
+    let level = 1, run = 0, top = 0, miss = 0, n = 0, prev = null, done = false;
+    while (n < per) {
+      const q = nextPracticeQ(L, k, used, level); if (!q) break;
+      used.add(q.id);
+      P.progress(.55 + .3 * (si + Math.min(.9, n / per)) / skills.length, label);
+      const header = !n ? esc(STEP.skills[k].n) : prev && !prev.ok ? 'مثال للتأكد' : (q.d || 1) > (prev.q.d || 1) ? 'أصعب شوي' : undefined;
+      const r = await P.ask(q, {src: 'practice', header});
+      n++; prev = r;
+      if (r.ok) {
+        run++; top = Math.max(top, q.d || 1); level = Math.min(3, level + 1);
+        if (run >= 2 && (top >= 2 || !hard)) { done = true; break; }
+      } else {
+        run = 0; miss++; level = Math.max(1, level - 1);
+        if (miss === 2) { const p = partFor(L, k); if (p.simple) await P.explain(p, {simple: true, title: STEP.skills[k].n}); }
+      }
     }
+    if (done) { if (si < skills.length - 1) C.toast(`ثبتت: ${STEP.skills[k].n}`, ICON.check); }
+    else weak.push(k);
   }
-  st.practiceWeak = skills.filter(k => (streak[k] || 0) < need(k));
+  st.practiceWeak = weak;
   C.save();
 }
 
 async function runQuiz(L, st, {testout}) {
   const used = new Set(Object.keys(C.Q).filter(id => id.startsWith(L.id + '-c')));
-  const qs = buildQuiz(L, used);
-  const ans = await P.test(qs, {label: 'الاختبار القصير', src: 'quiz'});
+  const qs = byD(buildQuiz(L, used));
+  // only the first answer to each question counts; a miss gets a confirming question that isn't scored
+  const ans = await P.tutor(qs, {src: 'quiz', label: 'الاختبار القصير', prog: [.85, .98]});
   const c = ans.filter(a => a.ok).length, need = Math.ceil(qs.length * PASS), pass = c >= need;
   st.quiz = st.quiz || []; st.quiz.push({d: C.today(), score: c, total: qs.length, wrong: qs.filter((q, i) => !ans[i].ok).map(q => q.k)});
   st.best = Math.max(st.best || 0, pct(c, qs.length));
@@ -2897,7 +3542,7 @@ async function remedy(L, st) {
     const p = partFor(L, k);
     if (p.simple) await P.explain(p, {simple: true, title: STEP.skills[k].n});
   }
-  await runPractice(L, st, weak, {cap: 12, label: 'تقوية'});
+  await runPractice(L, st, weak, {per: 6, label: 'تقوية'});
 }
 
 /* revisit a finished lesson: read again, or practise */
@@ -2913,10 +3558,10 @@ C.revisitLesson = async function (id) {
       ['a', 'b', 'c'].forEach(x => foot.querySelector('#' + x).onclick = () => done(x));
     });
     if (r === 'a') { for (const p of L.parts) await P.explain(p); P.close(); }
-    else if (r === 'b') { await runPractice(L, {}, L.skills, {cap: 10}); await P.card({title: 'أحسنت', primary: 'إغلاق'}); P.close(); }
+    else if (r === 'b') { await runPractice(L, {}, L.skills, {per: 5}); await P.card({title: 'أحسنت', primary: 'إغلاق'}); P.close(); }
     else {
-      const qs = buildQuiz(L, new Set());
-      const ans = await P.test(qs, {label: 'إعادة الاختبار'});
+      const qs = byD(buildQuiz(L, new Set()));
+      const ans = await P.tutor(qs, {src: 'quiz', label: 'إعادة الاختبار'});
       const st = C.S().lessons[id]; const c = ans.filter(a => a.ok).length;
       st.quiz = st.quiz || []; st.quiz.push({d: C.today(), score: c, total: qs.length, wrong: qs.filter((q, i) => !ans[i].ok).map(q => q.k)});
       st.best = Math.max(st.best || 0, pct(c, qs.length)); if (c >= Math.ceil(qs.length * PASS)) st.weak = false; C.save();
@@ -2930,7 +3575,8 @@ C.revisitLesson = async function (id) {
 function vocabQ(x) {
   const others = [...new Set(shuffle(C.allWords().filter(y => y.m !== x.m)).map(y => y.m))].slice(0, 3);
   const o = shuffle([x.m].concat(others));
-  return {id: 'voc:' + x.w, k: 'v-basic', sec: 'vc', lvl: 1, q: `What does "${x.w}" mean?`, o, a: o.indexOf(x.m), e: `{${x.w}} = ${x.m}`, w: o.map(() => ''), word: x.w};
+  const owner = m => C.allWords().find(y => y.m === m);
+  return {id: 'voc:' + x.w, k: 'v-basic', sec: 'vc', lvl: 1, d: 1, q: `What does "${x.w}" mean?`, o, a: o.indexOf(x.m), e: `{${x.w}} = ${x.m}`, w: o.map(m => m === x.m ? '' : owner(m) ? `هذا معنى {${owner(m).w}}.` : ''), word: x.w};
 }
 C.runReview = async function ({inline = false, max = 8, items = null, title = 'المراجعة'} = {}) {
   if (!inline) P.open();
@@ -2943,18 +3589,18 @@ C.runReview = async function ({inline = false, max = 8, items = null, title = '�
     }
     const qs = list.map(it => ({it, q: it.plain ? C.Q[it.sid] : C.reviewQuestion(it)})).filter(x => x.q);
     const vq = words.map(x => ({word: x, q: vocabQ(x)}));
-    const all = shuffle(qs).concat(vq);
+    const all = byD(shuffle(qs).map(x => Object.assign(x, {d: x.q.d}))).concat(vq);
     if (!all.length) { if (!inline) { await P.card({title: 'لا توجد مراجعات الآن', primary: 'إغلاق'}); P.close(); } markDay('review'); return; }
     if (inline) await P.card({title: 'مراجعة سريعة', html: `<p>${all.length} أسئلة من أخطائك ودروسك السابقة.</p>`, primary: 'ابدأ'});
-    let c = 0;
-    for (let i = 0; i < all.length; i++) {
-      P.progress(i / all.length * (inline ? .1 : 1), `${title} · ${i + 1}/${all.length}`);
-      const x = all[i];
-      const r = await P.ask(x.q, {src: 'review', header: x.it && x.it.src !== 'seed' && !x.it.plain ? 'من أخطائك السابقة' : x.word ? 'كلمة' : x.it && x.it.src === 'seed' ? 'تقوية من دروسك السابقة' : 'مراجعة', record: !x.word});
-      if (r.ok) c++;
-      if (x.it && !x.it.plain) C.reviewResult(x.it.sid, r.ok);
-      if (x.word) { C.wordResult(x.word.w, r.ok); C.record(x.q, r.ok, r.chosen, 'review'); }
-    }
+    const at = new Map(all.map(x => [x.q, x]));
+    const ans = await P.tutor(all.map(x => x.q), {src: 'review', label: title, prog: [0, inline ? .1 : 1],
+      head: q => { const x = at.get(q); return x.it && x.it.src !== 'seed' && !x.it.plain ? 'من أخطائك السابقة' : x.word ? 'كلمة' : x.it && x.it.src === 'seed' ? 'تقوية من دروسك السابقة' : 'مراجعة'; },
+      onAnswer: (q, r) => {
+        const x = at.get(q);
+        if (x.it && !x.it.plain) C.reviewResult(x.it.sid, r.ok);
+        if (x.word) { C.wordResult(x.word.w, r.ok); C.record(x.q, r.ok, r.chosen, 'review'); }
+      }});
+    const c = ans.filter(a => a.ok).length;
     markDay('review');
     if (!inline) { await P.card({title: `${c} من ${all.length}`, html: '<p>الأخطاء اللي ما ضبطت بترجع لك لاحقًا بأسئلة مشابهة.</p>', primary: 'إغلاق', icon: ICON.check}); P.close(); }
   } catch (e) { if (e !== 'closed') throw e; }
@@ -2976,14 +3622,15 @@ C.reviewMistakes = function (skill) {
 C.skillDrill = async function (k) {
   P.open();
   try {
-    const used = new Set(); let c = 0; const n = 5;
+    const seen = new Set(), qs = []; const n = 5;
     for (let i = 0; i < n; i++) {
-      P.progress(i / n, `${STEP.skills[k].n} · ${i + 1}/${n}`);
-      let q = null; for (let t = 0; t < 6 && (!q || used.has(q.id)); t++) q = C.siblingQ(k, null);
-      if (!q) break; used.add(q.id);
-      const r = await P.ask(q, {src: 'practice'}); if (r.ok) c++;
+      let q = null; for (let t = 0; t < 6 && (!q || seen.has(q.id)); t++) q = C.siblingQ(k, null);
+      if (!q || seen.has(q.id)) break; seen.add(q.id); qs.push(q);
     }
-    await P.card({title: `${c} من ${n}`, primary: 'إغلاق', icon: ICON.check}); P.close();
+    if (STEP.HOW && STEP.HOW[k]) await P.card({title: esc(STEP.skills[k].n), html: stepsHTML(STEP.HOW[k]), primary: 'ابدأ'});
+    const ans = await P.tutor(byD(qs), {src: 'practice', label: STEP.skills[k].n});
+    const c = ans.filter(a => a.ok).length;
+    await P.card({title: `${c} من ${qs.length}`, primary: 'إغلاق', icon: ICON.check}); P.close();
   } catch (e) { if (e !== 'closed') console.error(e); }
 };
 
@@ -3003,24 +3650,22 @@ function drillSet(sec, n = 10) {
   if (sec === 'vc') {
     const lq = shuffle(fromLessons).slice(0, 4);
     const ws = shuffle(C.unlockedWords()).slice(0, n - lq.length).map(vocabQ);
-    return shuffle(lq.concat(ws));
+    return byD(shuffle(lq.concat(ws)));
   }
   const bank = sec === 'gr' ? STEP.bank.gr.map((q, i) => C.Q['G-' + i]) : STEP.bank.ca.map((q, i) => C.Q['CA-' + i]);
   const mix = shuffle(fromLessons).slice(0, Math.ceil(n / 2)).concat(shuffle(bank).slice(0, n));
-  return shuffle(mix).slice(0, n);
+  return byD(shuffle(mix).slice(0, n));
 }
 C.runDrill = async function (sec) {
   P.open();
   try {
     const qs = drillSet(sec);
     if (!qs.length) { await P.card({title: 'لا توجد أسئلة متاحة بعد', primary: 'إغلاق'}); return P.close(); }
-    const ans = [];
-    for (let i = 0; i < qs.length; i++) {
-      P.progress(i / qs.length, `${STEP.sections[sec].n} · ${i + 1}/${qs.length}`);
-      const r = await P.ask(qs[i], {src: 'drill', record: !qs[i].word});
-      if (qs[i].word) { C.wordResult(qs[i].word, r.ok); C.record(qs[i], r.ok, r.chosen, 'drill'); }
-      ans.push(r);
-    }
+    // the method for this section, the first few times
+    if (STEP.SECHOW && STEP.SECHOW[sec] && C.S().drills.filter(d => d.sec === sec).length < 3)
+      await P.card({title: 'الطريقة', html: stepsHTML(STEP.SECHOW[sec]), primary: 'ابدأ'});
+    const ans = await P.tutor(qs, {src: 'drill', label: STEP.sections[sec].n,
+      onAnswer: (q, r) => { if (q.word) { C.wordResult(q.word, r.ok); C.record(q, r.ok, r.chosen, 'drill'); } }});
     const c = ans.filter(a => a.ok).length;
     C.S().drills.push({d: C.today(), sec, c, n: qs.length}); C.save();
     await P.wait(done => { body.innerHTML = resultHTML(qs, ans, {title: STEP.sections[sec].n}); P.foot(btn('إغلاق', 'primary', 'a')); foot.querySelector('#a').onclick = done; });

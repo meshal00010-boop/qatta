@@ -1,7 +1,7 @@
 /* STEP coach service worker: offline shell + daily reminder push */
-const V = 'step-v5';
+const V = 'step-v6';
 const FILES = ['./', 'index.html', 'app.css', 'fonts.css', 'manifest.json', '../config.js',
-  'data/core.js', 'data/phase1.js', 'data/phase2.js', 'data/phase3.js', 'data/bank.js', 'data/extra.js',
+  'data/core.js', 'data/phase1.js', 'data/phase2.js', 'data/phase3.js', 'data/bank.js', 'data/extra.js', 'data/choices.js', 'data/tutor.js',
   'js/icons.js', 'js/core.js', 'js/player.js', 'js/mock.js', 'js/screens.js',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'reminder.ics',
   'fonts/readex-arabic.woff2', 'fonts/readex-latin.woff2',

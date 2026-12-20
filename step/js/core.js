@@ -36,6 +36,15 @@ const LESSON = C.LESSON = {};
 const lvlOfPhase = ph => ph <= 1 ? 1 : ph <= 3 ? 2 : 3;
 function addQ(id, q, meta) {
   q.id = id; Object.assign(q, meta);
+  const fix = STEP.FIX && STEP.FIX[id];
+  if (fix) { Object.assign(q, fix); if (fix.o) { delete q.t; delete q.words; } }
+  const d4 = STEP.D4 && STEP.D4[id];
+  if (d4 && q.o && q.o.length < 4 && q.t !== 'err') {
+    q.w = q.o.map((o, i) => (q.w && q.w[i]) || (d4[2] && d4[2][o]) || '');
+    q.o = q.o.concat([d4[0]]); q.w.push(d4[1]);
+  }
+  const why = STEP.WHY && STEP.WHY[id];
+  if (why && q.o) q.w = q.o.map((o, i) => (q.w && q.w[i]) || why[o] || '');
   if (!q.sec) q.sec = (STEP.skills[q.k] || {}).sec || 'gr';
   if (q.t === 'err') q.o = (q.q.match(/\[\[(.+?)\]\]/g) || []).map(x => x.slice(2, -2));
   if (q.t === 'listen' || (q.p && STEP.passages[q.p] && STEP.passages[q.p].au)) q.t = 'listen';
@@ -53,6 +62,15 @@ STEP.bank.ls.forEach(P => { STEP.passages[P.id] = P; P.qs.forEach((q, i) => addQ
 STEP.bank.gr.forEach((q, i) => addQ(`G-${i}`, q, {lvl: 3, bank: 'gr'}));
 STEP.bank.ca.forEach((q, i) => addQ(`CA-${i}`, q, {lvl: 3, bank: 'ca'}));
 STEP.placement.forEach((q, i) => addQ(`PL-${i}`, q, {lvl: 1, placement: true}));
+/* difficulty 1–3 for the tutor: checks and generated are 1; pool questions ranked in thirds per lesson; banks 2–3 */
+const dScore = q => (q.q || '').replace(/\[\[|\]\]/g, '').split(/\s+/).length + (q.o || []).join(' ').length / 12 + (q.p ? 6 : 0) + (q.t === 'err' ? 4 : 0);
+const rankD = (qs, lo) => { const r = qs.slice().sort((a, b) => dScore(a) - dScore(b)); r.forEach((q, i) => { q.d = Math.min(3, lo + Math.floor(i * (4 - lo) / r.length)); }); };
+STEP.lessons.forEach(L => {
+  Object.values(Q).filter(q => q.lesson === L.id && q.part != null).forEach(q => { q.d = 1; });
+  rankD(Object.values(Q).filter(q => q.lesson === L.id && q.part == null), 1);
+});
+['gr', 'ca'].forEach(b => rankD(Object.values(Q).filter(q => q.bank === b), 2));
+Object.values(Q).forEach(q => { if (!q.d) q.d = q.placement ? 1 : q.bank ? 3 : 2; });
 C.PHASE_LESSONS = ph => STEP.lessons.filter(L => L.ph === ph);
 
 /* ---------- generators: fresh questions so practice can't be memorised ---------- */
@@ -84,7 +102,7 @@ const PASTT = ['yesterday', 'last night', 'last week', 'two days ago', 'in 2020'
 function mk(k, q, opts, correct, e, wmap, gen) {
   const o = C.shuffle(Array.from(new Set(opts)));
   const a = o.indexOf(correct);
-  return {id: 'gen:' + gen + ':' + q, k, q, o, a, e, w: o.map(x => x === correct ? '' : (wmap[x] || '')), sec: 'gr', lvl: 1, gen};
+  return {id: 'gen:' + gen + ':' + q, k, q, o, a, e, w: o.map(x => x === correct ? '' : (wmap[x] || '')), sec: 'gr', lvl: 1, d: 1, gen};
 }
 const habitPlace = (h, s) => ADV.includes(h) ? s.replace('%V', h + ' %V') : s + ' ' + h;
 const GEN = C.GEN = {
@@ -93,7 +111,7 @@ const GEN = C.GEN = {
     const ok = sing ? v[1] : v[0];
     const q = habitPlace(h, `${s[0]} %V ${OBJ[v[0]]}`).replace('%V', '___') + '.';
     const e = sing ? `{${s[0]}} مفرد غائب (${s[1]})، والجملة عادة متكررة، فنضيف s: {${v[1]}}.` : `{${s[0]}} (${s[1]}) ليس مفردًا غائبًا، فالفعل يبقى بدون s: {${v[0]}}.`;
-    return mk('ps-s', q, [v[0], v[1], v[4], v[2]], ok, e, {[v[0]]: 'ينقصها s مع المفرد الغائب.', [v[1]]: 's للمفرد الغائب فقط.', [v[4]]: 'صيغة ing تحتاج am/is/are قبلها.', [v[2]]: 'الجملة عن عادة وليست ماضيًا.'}, 'ps3');
+    return mk('ps-s', q, [v[0], v[1], v[4], v[2] === v[0] ? 'to ' + v[0] : v[2]], ok, e, {[v[0]]: 'ينقصها s مع المفرد الغائب.', [v[1]]: 's للمفرد الغائب فقط.', [v[4]]: 'صيغة ing تحتاج am/is/are قبلها.', [v[2]]: 'الجملة عن عادة وليست ماضيًا.', ['to ' + v[0]]: 'to + الفعل ما تجي بعد الفاعل مباشرة.'}, 'ps3');
   },
   psneg() {
     const v = C.pick(V), sing = Math.random() < .55, s = C.pick(sing ? SING : PLUR);
@@ -109,7 +127,7 @@ const GEN = C.GEN = {
     const irr = v[2] !== v[0] + 'ed' && v[2] !== v[0] + 'd' && !/ied$/.test(v[2]);
     const e = `{${t}} تدل على الماضي ← {${v[2]}}` + (irr ? `، وهو تصريف شاذ لـ {${v[0]}} يُحفظ.` : '.');
     const wrong = {[v[0]]: 'هذا مضارع.', [v[1]]: 'هذا مضارع مع المفرد.', [v[3]]: 'التصريف الثالث يحتاج have/has قبله.', [v[0] + 'ed']: 'هذا فعل شاذ، لا نضيف له ed.'};
-    const opts = [v[2], v[0], v[1]]; if (v[3] !== v[2]) opts.push(v[3]); else if (irr) opts.push(v[0] + 'ed');
+    const opts = [v[2], v[0], v[1]]; if (v[3] !== v[2]) opts.push(v[3]); else if (irr) opts.push(v[0] + 'ed'); if (new Set(opts).size < 4) { opts.push(v[4]); wrong[v[4]] = 'ينقصها فعل مساعد قبلها.'; }
     return mk(irr ? 'past-irr' : 'past', q, opts, v[2], e, wrong, 'past');
   },
   qdo() {
@@ -119,7 +137,7 @@ const GEN = C.GEN = {
     const tail = past ? C.pick(PASTT) : C.pick(HAB.filter(x => !ADV.includes(x)));
     const q = `___ ${lowS(s[0]).replace(/^my /, 'your ')} ${v[0]} ${OBJ[v[0]]} ${tail}?`;
     const e = past ? `{${tail}} ماضٍ ← {Did} مع أي فاعل.` : sing ? `{${s[0]}} مفرد غائب + مضارع ← {Does}.` : `{${s[0]}} ليس مفردًا غائبًا ← {Do}.`;
-    return mk('q-do', q, ['Do', 'Does', 'Did'], aux, e, {Do: 'Do للمضارع مع I/you/we/they.', Does: 'Does للمضارع مع he/she/it.', Did: 'Did للماضي فقط.'}, 'qdo');
+    return mk('q-do', q, ['Do', 'Does', 'Did', 'Are'], aux, e, {Do: 'Do للمضارع مع I/you/we/they.', Does: 'Does للمضارع مع he/she/it.', Did: 'Did للماضي فقط.', Are: `Are مع صفة أو ing، و{${v[0]}} فعل عادي.`}, 'qdo');
   },
   be() {
     const r = Math.random(), past = r < .4;
@@ -128,9 +146,9 @@ const GEN = C.GEN = {
     const adj = C.pick(thing ? ['clean', 'quiet', 'cold', 'ready'] : ['tired', 'happy', 'busy', 'at home', 'late', 'ready', 'hungry']);
     const t = past ? C.pick(['yesterday', 'last night', 'this morning']) : C.pick(['now', 'today', 'right now']);
     const ok = past ? s[2] : s[1];
-    const opts = past ? ['was', 'were', s[1]] : ['am', 'is', 'are'];
+    const opts = past ? ['was', 'were', s[1], 'been'] : ['am', 'is', 'are', 'be'];
     const e = past ? `{${t}} ماضٍ و{${s[0]}} ← {${ok}}.` : `{${s[0]}} ← {${ok}}.`;
-    return mk('be', `${s[0]} ___ ${adj} ${t}.`, opts, ok, e, {am: 'am مع I فقط.', is: 'is للمفرد (he/she/it).', are: 'are للجمع و you.', was: 'was للمفرد في الماضي.', were: 'were للجمع و you في الماضي.'}, 'be');
+    return mk('be', `${s[0]} ___ ${adj} ${t}.`, opts, ok, e, {am: past ? 'هذا مضارع، والجملة في الماضي.' : 'am مع I فقط.', is: past ? 'هذا مضارع، والجملة في الماضي.' : 'is للمفرد (he/she/it).', are: past ? 'هذا مضارع، والجملة في الماضي.' : 'are للجمع و you.', was: 'was للمفرد في الماضي.', were: 'were للجمع و you في الماضي.', been: 'been تحتاج have قبلها.', be: 'be بأصلها ما تجي بعد الفاعل.'}, 'be');
   },
   pcont() {
     const v = C.pick(V.filter(NOW_OK)), sing = Math.random() < .6, s = C.pick(sing ? SING : PLUR);
@@ -144,20 +162,22 @@ const GEN = C.GEN = {
     const W = [['apple', 'an'], ['egg', 'an'], ['hour', 'an'], ['umbrella', 'an'], ['honest answer', 'an'], ['orange', 'an'], ['idea', 'an'], ['engineer', 'an'], ['car', 'a'], ['university degree', 'a'], ['house', 'a'], ['useful book', 'a'], ['uniform', 'a'], ['book', 'a'], ['one-way ticket', 'a'], ['doctor', 'a']];
     const w = C.pick(W);
     const why = w[1] === 'an' ? `{${w[0]}} تبدأ بصوت حرف علة ← {an}.` : `{${w[0]}} تبدأ بصوت ساكن ← {a}` + (/^(u|E|o)/.test(w[0]) ? ' (الحكم على الصوت لا الحرف).' : '.');
-    return mk('art', `I need ___ ${w[0]}.`, ['a', 'an'], w[1], why, {a: 'قبل صوت حرف علة نستخدم an.', an: 'قبل صوت ساكن نستخدم a.'}, 'aan');
+    return mk('art', `I need ___ ${w[0]}.`, ['a', 'an', 'any', 'much'], w[1], why, {a: 'قبل صوت حرف علة نستخدم an.', an: 'قبل صوت ساكن نستخدم a.', any: 'any مع الجمع أو غير المعدود في النفي والسؤال.', much: 'much لغير المعدود، وهنا الاسم مفرد معدود.'}, 'aan');
   },
   pron() {
-    const P = [['I', 'me', 'my', 'mine'], ['he', 'him', 'his', 'his'], ['she', 'her', 'her', 'hers'], ['we', 'us', 'our', 'ours'], ['they', 'them', 'their', 'theirs']];
-    const p = C.pick(P), type = C.pick(['obj', 'subj', 'poss']);
-    if (type === 'obj') return mk('pron-subj', `Please call ___ tonight.`, [p[0], p[1], p[2]], p[1], `بعد الفعل {call} نحتاج ضمير مفعول ← {${p[1]}}.`, {[p[0]]: 'ضمير فاعل يأتي قبل الفعل.', [p[2]]: 'صفة ملكية تحتاج اسمًا بعدها.'}, 'pron');
-    if (type === 'subj') return mk('pron-subj', `___ live in Riyadh.`.replace('live', ['he', 'she'].includes(p[0]) ? 'lives' : 'live'), [p[0][0].toUpperCase() + p[0].slice(1), p[1][0].toUpperCase() + p[1].slice(1)], p[0][0].toUpperCase() + p[0].slice(1), 'في بداية الجملة قبل الفعل ← ضمير فاعل.', {[p[1][0].toUpperCase() + p[1].slice(1)]: 'ضمير مفعول يأتي بعد الفعل لا قبله.'}, 'pron');
-    return mk('pron-poss', `This car is ___.`, [p[2], p[3], p[1]].filter((x, i, a) => a.indexOf(x) === i), p[3], `لا يوجد اسم بعد الفراغ ← ضمير ملكية {${p[3]}}.`, {[p[2]]: 'صفة الملكية تحتاج اسمًا بعدها.', [p[1]]: 'ضمير مفعول لا يدل على ملكية.'}, 'pron');
+    const P = [['I', 'me', 'my', 'mine', 'myself', 'I\'m'], ['he', 'him', 'his', 'his', 'himself', 'he\'s'], ['she', 'her', 'her', 'hers', 'herself', 'she\'s'], ['we', 'us', 'our', 'ours', 'ourselves', 'we\'re'], ['they', 'them', 'their', 'theirs', 'themselves', 'they\'re']];
+    const p = C.pick(P), type = C.pick(['obj', 'subj', 'poss']), cap = x => x === 'I' ? x : x[0].toUpperCase() + x.slice(1);
+    const four = (ok, list) => [ok].concat(list.filter((x, i, a) => x !== ok && a.indexOf(x) === i)).slice(0, 4);
+    const refl = 'ضمير انعكاسي معناه «نفسه»، يرجع للفاعل نفسه.';
+    if (type === 'obj') return mk('pron-subj', `Please call ___ tonight.`, four(p[1], [p[0], p[2], p[4], p[3]]), p[1], `بعد الفعل {call} نحتاج ضمير مفعول ← {${p[1]}}.`, {[p[0]]: 'ضمير فاعل يأتي قبل الفعل.', [p[2]]: 'صفة ملكية تحتاج اسمًا بعدها.', [p[4]]: refl, [p[3]]: 'ضمير ملكية، وبعد الفعل نحتاج ضمير مفعول.'}, 'pron');
+    if (type === 'subj') return mk('pron-subj', `___ live in Riyadh.`.replace('live', ['he', 'she'].includes(p[0]) ? 'lives' : 'live'), four(cap(p[0]), [cap(p[1]), cap(p[2]), cap(p[4]), cap(p[5])]), cap(p[0]), 'في بداية الجملة قبل الفعل ← ضمير فاعل.', {[cap(p[1])]: 'ضمير مفعول يأتي بعد الفعل لا قبله.', [cap(p[2])]: 'صفة ملكية تحتاج اسمًا بعدها.', [cap(p[4])]: refl, [cap(p[5])]: `{${cap(p[5])}} معناها ${cap(p[0])} + am/is/are، وما تجي قبل فعل عادي.`}, 'pron');
+    return mk('pron-poss', `This car is ___.`, four(p[3], [p[2], p[1], p[4], p[0]]), p[3], `لا يوجد اسم بعد الفراغ ← ضمير ملكية {${p[3]}}.`, {[p[2]]: 'صفة الملكية تحتاج اسمًا بعدها.', [p[1]]: 'ضمير مفعول لا يدل على ملكية.', [p[4]]: refl, [p[0]]: 'ضمير فاعل يأتي قبل الفعل.'}, 'pron');
   },
   prept() {
     const T = [['Monday', 'on'], ['the weekend', 'at'], ['July', 'in'], ['2027', 'in'], ['7 o\'clock', 'at'], ['my birthday', 'on'], ['the morning', 'in'], ['night', 'at'], ['summer', 'in'], ['noon', 'at'], ['15 March', 'on'], ['the evening', 'in']];
     const t = C.pick(T);
     const why = {at: 'وقت دقيق أو تعبير ثابت ← at.', on: 'يوم أو تاريخ ← on.', in: 'شهر أو سنة أو فصل أو جزء من اليوم ← in.'};
-    return mk('prep-time', `The meeting is ___ ${t[0]}.`, ['in', 'on', 'at'], t[1], why[t[1]], {in: 'in للشهر والسنة والفصل.', on: 'on لليوم والتاريخ.', at: 'at للساعة والوقت الدقيق.'}, 'prept');
+    return mk('prep-time', `The meeting is ___ ${t[0]}.`, ['in', 'on', 'at', 'since'], t[1], why[t[1]], {in: 'in للشهر والسنة والفصل.', on: 'on لليوم والتاريخ.', at: 'at للساعة والوقت الدقيق.', since: 'since لنقطة بداية مع have والتصريف الثالث.'}, 'prept');
   },
   comp() {
     const A = [ // adj, comparative, superlative, wrong form, comparative frame, superlative frame
@@ -171,10 +191,10 @@ const GEN = C.GEN = {
       ['bad', 'worse', 'the worst', 'badder', 'The traffic is ___ today than yesterday.', 'This is ___ film I have ever seen.']
     ];
     const a = C.pick(A), sup = Math.random() < .45;
-    if (sup) return mk('comp', a[5], [a[2], a[1], a[0]], a[2], `مقارنة مع الكل + {the} ← تفضيل {${a[2]}}.`, {[a[1]]: 'هذه مقارنة بين شيئين فقط.', [a[0]]: 'الصفة بأصلها لا تعطي معنى الأفضل.'}, 'comp');
+    if (sup) return mk('comp', a[5], [a[2], a[1], a[0], 'the ' + a[1]], a[2], `مقارنة مع الكل + {the} ← تفضيل {${a[2]}}.`, {[a[1]]: 'هذه مقارنة بين شيئين فقط.', [a[0]]: 'الصفة بأصلها لا تعطي معنى الأفضل.', ['the ' + a[1]]: 'صيغة المقارنة للمقارنة بين شيئين، والجملة عن الكل.'}, 'comp');
     const long = /^more /.test(a[1]), irr = ['good', 'bad'].includes(a[0]);
     const why = long ? 'الصفة الطويلة تأخذ more لا er.' : irr ? `{${a[0]}} شاذة: {${a[1]}}.` : a[0] === 'big' ? 'big تُضاعف g: bigger.' : a[0] === 'happy' ? 'y بعد ساكن تصير i: happier.' : 'الصفة القصيرة تأخذ er لا more.';
-    return mk('comp', a[4], [a[1], a[0], a[3]], a[1], `{than} مقارنة بين شيئين ← {${a[1]}}.`, {[a[0]]: 'نحتاج صيغة المقارنة قبل than.', [a[3]]: why}, 'comp');
+    return mk('comp', a[4], [a[1], a[0], a[3], a[2]], a[1], `{than} مقارنة بين شيئين ← {${a[1]}}.`, {[a[0]]: 'نحتاج صيغة المقارنة قبل than.', [a[3]]: why, [a[2]]: 'التفضيل مع the للمقارنة مع الكل، و than لشيئين.'}, 'comp');
   }
 };
 C.genFor = function (skill) {
@@ -281,6 +301,21 @@ C.siblingQ = function (k, exclude) {
   const g = Math.random() < .5 ? C.genFor(k) : null; if (g) return g;
   const ids = (BYSKILL[k] || []).filter(id => id !== exclude && !Q[id].placement);
   return ids.length ? Q[C.pick(ids)] : C.genFor(k);
+};
+/* after a wrong answer: another question on the same skill, no harder than the missed one.
+   passage questions stay on the same passage; a listening clip is never swapped for a new one */
+C.followQ = function (q, used = new Set()) {
+  const ok = x => x && x.id !== q.id && !used.has(x.id) && !x.placement && x.k === q.k;
+  if (q.p) {
+    const same = Object.values(Q).find(x => ok(x) && x.p === q.p);
+    if (same || q.t === 'listen') return same || null;
+    const other = Object.values(Q).filter(x => ok(x) && x.p && x.t !== 'listen');
+    return C.pick(other.filter(x => x.lesson).length ? other.filter(x => x.lesson) : other) || null;
+  }
+  const g = C.genFor(q.k); if (g && g.k === q.k && !used.has(g.id) && Math.random() < .5) return g;
+  const ids = (BYSKILL[q.k] || []).map(id => Q[id]).filter(x => ok(x) && !x.p && x.t !== 'listen');
+  const easy = ids.filter(x => (x.d || 2) <= (q.d || 2));
+  return C.pick(easy.length ? easy : ids) || (g && g.k === q.k ? g : null);
 };
 
 /* ---------- vocabulary ---------- */

@@ -563,6 +563,7 @@ input[type=range]{width:100%;accent-color:var(--print)}
 .fb-row.good bdi{color:var(--good)}
 .fb-why{font-size:.92em;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.55);margin:4px 0}
 :root[data-theme=dark] .fb-why{background:rgba(0,0,0,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .fb-why{background:rgba(0,0,0,.2)}}
 .fb-e{font-size:.95em;line-height:1.75;margin-top:6px}
 .fb-skill{display:inline-block;font-size:.74em;font-weight:600;color:var(--ink2);background:rgba(0,0,0,.05);padding:3px 10px;border-radius:999px;margin-top:8px}
 
@@ -678,3 +679,28 @@ body:has(#dlg.on) #app,body:has(#dlg.on) #ov.on{transform:scale(.94) translateY(
 .rv summary span[dir=ltr]{text-align:left}
 .score-big>div{direction:ltr}
 .ov-body .sec-h{margin-top:24px}
+/* tutor: steps for choosing, the worked example's per-choice reasons, tappable terms */
+.how{list-style:none;counter-reset:h;margin:0;padding:0;display:grid;gap:9px}
+.how li{counter-increment:h;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;font-size:.95em;line-height:1.7}
+.how li::before{content:counter(h);width:24px;height:24px;margin-top:2px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--print);color:var(--print-ink);font-family:var(--fig);font-weight:600;font-size:.8em}
+.how .en{direction:ltr;unicode-bidi:isolate;font-weight:550}
+.how-card{padding:14px 16px 16px;margin-bottom:16px;border-radius:var(--r);background:var(--sheet);box-shadow:0 0 0 1px var(--rule)}
+.how-card h3{margin:0 0 10px;font-size:1em;color:var(--print-ink)}
+.fb-how{margin-top:12px;padding-top:12px;border-top:1px dashed var(--rule2)}
+.fb-how>b{display:block;font-size:.82em;color:var(--print-ink);margin-bottom:8px}
+.fb-how .how li{font-size:.9em}
+.elim{display:grid;gap:2px;margin:6px 0 8px}
+.el{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;padding:7px 0}
+.el+.el{border-top:1px solid var(--rule)}
+.el-l{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-top:1px;box-shadow:inset 0 0 0 1.5px var(--rule2);color:var(--ink3)}
+.el-l svg{width:13px;height:13px}
+.el.ok .el-l{background:var(--good);color:#fff;box-shadow:none}
+.el.no .el-l{background:var(--bad);color:#fff;box-shadow:none}
+.el-b bdi{font-weight:600}
+.el.ok .el-b bdi{color:var(--good)}
+.el.no .el-b bdi{color:var(--bad)}
+.el-b small{display:block;font-size:.86em;color:var(--ink2);line-height:1.6;margin-top:2px}
+.el-b small .en{direction:ltr;unicode-bidi:isolate}
+.term{border-bottom:1.5px dotted var(--print);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.term:active{background:var(--print-soft);border-radius:4px}
+.msg .how{text-align:start;max-width:360px;margin:6px auto 0}
